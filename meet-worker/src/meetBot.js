@@ -133,14 +133,15 @@ async function runBotLifecycle(
       '--disable-blink-features=AutomationControlled',
       '--use-fake-ui-for-media-stream',
       '--autoplay-policy=no-user-gesture-required',
+      '--enable-webgl',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
       '--window-size=1280,720',
     ],
   });
 
   context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
-    userAgent:
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
     locale: 'en-US',
     permissions: ['microphone', 'camera'],
     ...(storageState ? { storageState } : {}),
@@ -152,94 +153,94 @@ async function runBotLifecycle(
 
   const page = await context.newPage();
   await page.goto(meetingUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page
-    .waitForSelector(
-      'input[aria-label="Your name"], input[placeholder*="name"], button:has-text("Ask to join"), button:has-text("Join now"), button:has-text("Continue without"), text=/You can.t join|Sign in/i',
-      { timeout: 12000 }
-    )
-    .catch(() => {});
-  await page.waitForTimeout(1000);
 
-  // Dismiss "Continue without camera" / "Got it" / consent prompts if shown
-  await tryClickFirst(page, [
-    'button:has-text("Continue without camera")',
-    'button:has-text("Use microphone without camera")',
-    'button:has-text("Continue without microphone and camera")',
-    'button:has-text("Got it")',
-    'button:has-text("Dismiss")',
-    'button:has-text("Allow")',
-  ]);
-  await page.waitForTimeout(800);
+  let clickedJoin = false;
+  let blockedReason = '';
 
-  // Turn off camera if on (saves bandwidth & CPU)
-  try {
-    const camBtn = page.locator('[aria-label*="Turn off camera"]').first();
-    if (await camBtn.isVisible({ timeout: 1500 })) {
-      await camBtn.click();
-    }
-  } catch {
-    // Ignore
-  }
+  // Wait up to ~45s while Google Meet finishes "Getting ready..." and renders Join controls
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    if (closed) return;
 
-  // Ensure microphone is NOT muted in Meet pre-join UI
-  try {
-    const micOffBtn = page.locator('[aria-label*="Turn on microphone"]').first();
-    if (await micOffBtn.isVisible({ timeout: 1500 })) {
-      await micOffBtn.click();
-    }
-  } catch {
-    // Ignore
-  }
+    await tryClickFirst(
+      page,
+      [
+        'button:has-text("Continue without camera")',
+        'button:has-text("Use microphone without camera")',
+        'button:has-text("Continue without microphone and camera")',
+        'button:has-text("Got it")',
+        'button:has-text("Dismiss")',
+        'button:has-text("Allow")',
+      ],
+      400
+    );
 
-  // Fill guest display name if Meet asks for name
-  const nameSelectors = [
-    'input[aria-label="Your name"]',
-    'input[placeholder*="Your name"]',
-    'input[placeholder*="name"]',
-  ];
-  for (const sel of nameSelectors) {
-    try {
-      const input = page.locator(sel).first();
-      if (await input.isVisible({ timeout: 1500 })) {
-        await input.fill(botName);
-        break;
+    // Fill guest display name if shown
+    for (const sel of [
+      'input[aria-label="Your name"]',
+      'input[placeholder*="Your name"]',
+      'input[placeholder*="name"]',
+    ]) {
+      try {
+        const input = page.locator(sel).first();
+        if (await input.isVisible({ timeout: 300 })) {
+          const val = await input.inputValue().catch(() => '');
+          if (!val) await input.fill(botName);
+          break;
+        }
+      } catch {
+        // Ignore
       }
-    } catch {
-      // Try next
     }
+
+    // Turn off camera & ensure mic is unmuted in pre-join screen
+    try {
+      const camBtn = page.locator('[aria-label*="Turn off camera"]').first();
+      if (await camBtn.isVisible({ timeout: 300 })) await camBtn.click();
+    } catch {
+      // Ignore
+    }
+    try {
+      const micOffBtn = page.locator('[aria-label*="Turn on microphone"]').first();
+      if (await micOffBtn.isVisible({ timeout: 300 })) await micOffBtn.click();
+    } catch {
+      // Ignore
+    }
+
+    clickedJoin = await tryClickFirst(
+      page,
+      [
+        'button:has-text("Ask to join")',
+        'button:has-text("Join now")',
+        'button:has-text("Switch here")',
+        'span:has-text("Ask to join")',
+        'span:has-text("Join now")',
+      ],
+      500
+    );
+    if (clickedJoin) break;
+
+    // Only treat as blocked if Meet shows a hard block (not "Getting ready...")
+    const hardBlock = await page
+      .locator('text=/You can.t join this video call|Check your meeting code|No one can join/i')
+      .first()
+      .isVisible({ timeout: 300 })
+      .catch(() => false);
+    if (hardBlock) {
+      blockedReason = await page
+        .evaluate(() => (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 260))
+        .catch(() => 'Blocked by Google Meet.');
+      break;
+    }
+
+    await page.waitForTimeout(1200);
   }
-
-  // Check if Google Meet blocked anonymous access with sign-in wall
-  const blockedText = await page.locator('text=/You can.t join this video call|Sign in/i').first().isVisible({ timeout: 1000 }).catch(() => false);
-  const joinVisible = await page
-    .locator('button:has-text("Ask to join"), button:has-text("Join now")')
-    .first()
-    .isVisible({ timeout: 2000 })
-    .catch(() => false);
-
-  if (!joinVisible && blockedText) {
-    state.status = 'fatal';
-    state.statusMessage =
-      'Google Meet requires a signed-in Google account for this room. Set GOOGLE_STORAGE_STATE_B64 on Render.';
-    await cleanup('fatal', state.statusMessage);
-    return;
-  }
-
-  const clickedJoin = await tryClickFirst(
-    page,
-    [
-      'button:has-text("Ask to join")',
-      'button:has-text("Join now")',
-      'span:has-text("Ask to join")',
-      'span:has-text("Join now")',
-    ],
-    4000
-  );
 
   if (!clickedJoin) {
-    const visibleSnippet = await page
-      .evaluate(() => (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 260))
-      .catch(() => '');
+    const visibleSnippet =
+      blockedReason ||
+      (await page
+        .evaluate(() => (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 260))
+        .catch(() => ''));
     const title = await page.title().catch(() => '');
     state.status = 'fatal';
     state.statusMessage = visibleSnippet
