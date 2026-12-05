@@ -15,12 +15,12 @@ function loadStorageState() {
   }
 }
 
-async function tryClickFirst(page, selectors, timeoutMs = 1500) {
+async function tryClickFirst(page, selectors, timeoutMs = 400) {
   for (const selector of selectors) {
     try {
       const loc = page.locator(selector).first();
       if (await loc.isVisible({ timeout: timeoutMs })) {
-        await loc.click();
+        await loc.click({ timeout: 1500 });
         return true;
       }
     } catch {
@@ -124,8 +124,10 @@ async function runBotLifecycle(
 
   const storageState = loadStorageState();
 
+  state.statusMessage = 'Launching Chromium browser...';
   browser = await chromium.launch({
     headless: false, // Runs inside Xvfb :99 on Docker to reduce Meet bot blocks
+    timeout: 30000,
     ignoreDefaultArgs: ['--enable-automation'],
     args: [
       '--no-sandbox',
@@ -134,9 +136,7 @@ async function runBotLifecycle(
       '--disable-blink-features=AutomationControlled',
       '--use-fake-ui-for-media-stream',
       '--autoplay-policy=no-user-gesture-required',
-      '--enable-webgl',
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
+      '--disable-gpu',
       '--window-size=1280,720',
     ],
   });
@@ -157,15 +157,24 @@ async function runBotLifecycle(
     Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
   });
 
+  state.statusMessage = 'Opening Google Meet link...';
   const page = await context.newPage();
-  await page.goto(meetingUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(meetingUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
 
   let clickedJoin = false;
   let blockedReason = '';
+  const joinDeadline = Date.now() + 35000;
 
-  // Wait up to ~45s while Google Meet finishes "Getting ready..." and renders Join controls
-  for (let attempt = 0; attempt < 30; attempt += 1) {
-    if (closed) return;
+  // Wait up to 35s wall-clock for Meet pre-join screen & Join button
+  while (Date.now() < joinDeadline) {
+    if (closed || state.aborted) return;
+
+    const snippet = await page
+      .evaluate(() => (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 140))
+      .catch(() => '');
+    if (snippet) {
+      state.statusMessage = `In Meet pre-join: "${snippet}"`;
+    }
 
     await tryClickFirst(
       page,
@@ -175,9 +184,8 @@ async function runBotLifecycle(
         'button:has-text("Continue without microphone and camera")',
         'button:has-text("Got it")',
         'button:has-text("Dismiss")',
-        'button:has-text("Allow")',
       ],
-      400
+      250
     );
 
     // Fill guest display name if shown
@@ -188,9 +196,9 @@ async function runBotLifecycle(
     ]) {
       try {
         const input = page.locator(sel).first();
-        if (await input.isVisible({ timeout: 300 })) {
-          const val = await input.inputValue().catch(() => '');
-          if (!val) await input.fill(botName);
+        if (await input.isVisible({ timeout: 200 })) {
+          const val = await input.inputValue({ timeout: 500 }).catch(() => '');
+          if (!val) await input.fill(botName, { timeout: 1000 });
           break;
         }
       } catch {
@@ -201,13 +209,13 @@ async function runBotLifecycle(
     // Turn off camera & ensure mic is unmuted in pre-join screen
     try {
       const camBtn = page.locator('[aria-label*="Turn off camera"]').first();
-      if (await camBtn.isVisible({ timeout: 300 })) await camBtn.click();
+      if (await camBtn.isVisible({ timeout: 200 })) await camBtn.click({ timeout: 1000 });
     } catch {
       // Ignore
     }
     try {
       const micOffBtn = page.locator('[aria-label*="Turn on microphone"]').first();
-      if (await micOffBtn.isVisible({ timeout: 300 })) await micOffBtn.click();
+      if (await micOffBtn.isVisible({ timeout: 200 })) await micOffBtn.click({ timeout: 1000 });
     } catch {
       // Ignore
     }
@@ -221,15 +229,14 @@ async function runBotLifecycle(
         'span:has-text("Ask to join")',
         'span:has-text("Join now")',
       ],
-      500
+      300
     );
     if (clickedJoin) break;
 
-    // Only treat as blocked if Meet shows a hard block (not "Getting ready...")
     const hardBlock = await page
       .locator('text=/You can.t join this video call|Check your meeting code|No one can join/i')
       .first()
-      .isVisible({ timeout: 300 })
+      .isVisible({ timeout: 200 })
       .catch(() => false);
     if (hardBlock) {
       blockedReason = await page
@@ -238,7 +245,7 @@ async function runBotLifecycle(
       break;
     }
 
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1000);
   }
 
   if (!clickedJoin) {

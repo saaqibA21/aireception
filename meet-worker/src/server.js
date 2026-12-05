@@ -51,6 +51,8 @@ app.get('/health', async (_req, res) => {
     hasGeminiKey: Boolean(process.env.GEMINI_API_KEY?.trim()),
     hasGoogleAuth: Boolean(process.env.GOOGLE_STORAGE_STATE_B64?.trim()),
     pulseAudio,
+    uptimeSec: Math.round(process.uptime()),
+    memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
     platform: process.platform,
   });
 });
