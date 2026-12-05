@@ -179,6 +179,9 @@ async function runBotLifecycle(
     await tryClickFirst(
       page,
       [
+        'button:has-text("Accept all")',
+        'button:has-text("I agree")',
+        'button:has-text("Accept")',
         'button:has-text("Continue without camera")',
         'button:has-text("Use microphone without camera")',
         'button:has-text("Continue without microphone and camera")',
@@ -249,6 +252,11 @@ async function runBotLifecycle(
   }
 
   if (!clickedJoin) {
+    const signedOut = await page
+      .locator('a:has-text("Sign in"), button:has-text("Sign in")')
+      .first()
+      .isVisible({ timeout: 300 })
+      .catch(() => false);
     const visibleSnippet =
       blockedReason ||
       (await page
@@ -257,8 +265,8 @@ async function runBotLifecycle(
     const title = await page.title().catch(() => '');
     state.status = 'fatal';
     state.statusMessage = visibleSnippet
-      ? `Could not join Google Meet (${title}): "${visibleSnippet}"`
-      : 'Could not find "Ask to join" or "Join now" button on Google Meet.';
+      ? `Could not join Google Meet (${title}, signedIn=${!signedOut}): "${visibleSnippet}"`
+      : `Could not find Join button on Google Meet (signedIn=${!signedOut}).`;
     console.error(`[MeetBot ${state.botId}] Join failed:`, state.statusMessage);
     await cleanup('fatal', state.statusMessage);
     return;
