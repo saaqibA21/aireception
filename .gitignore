@@ -1,4 +1,7 @@
 node_modules/
+meet-worker/node_modules/
+meet-worker/google-auth.json
+meet-worker/google-auth.b64.txt
 .env
 data/
 *.log

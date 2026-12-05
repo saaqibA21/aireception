@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "aireceptionist-tamil-voice": "file:..",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "playwright": "^1.65.2"
