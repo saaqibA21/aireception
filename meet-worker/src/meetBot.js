@@ -39,14 +39,12 @@ export async function launchMeetBot({
   toolApiUrl,
   workerSecret,
 }) {
-  // Limit to 1 concurrent call on compact containers so RAM stays stable
+  // Ensure only 1 Chromium instance runs at a time by cleanly stopping any previous active bot
   for (const existing of bots.values()) {
     if (!['call_ended', 'done', 'fatal'].includes(existing.status)) {
-      const err = new Error(
-        'Another Google Meet bot call is currently active on this worker. Please end it first.'
-      );
-      err.statusCode = 409;
-      throw err;
+      console.log(`[MeetBot] Replacing previous active bot ${existing.botId} (${existing.status})`);
+      existing.aborted = true;
+      await existing.cleanup?.('call_ended', 'Replaced by a newer Google Meet bot request.');
     }
   }
 
@@ -60,6 +58,7 @@ export async function launchMeetBot({
     statusMessage: 'Launching browser for Google Meet...',
     lastTranscript: '',
     createdAt: new Date().toISOString(),
+    aborted: false,
     cleanup: null,
   };
   bots.set(botId, state);
@@ -100,6 +99,7 @@ async function runBotLifecycle(
   const cleanup = async (finalStatus = 'call_ended', reason = 'Bot left Google Meet.') => {
     if (closed) return;
     closed = true;
+    state.aborted = true;
     clearInterval(pollTimer);
     clearTimeout(maxTimer);
     geminiBridge?.close();
@@ -119,7 +119,8 @@ async function runBotLifecycle(
     }
   };
 
-  state.cleanup = () => cleanup('call_ended', 'Left meeting on user request.');
+  state.cleanup = (finalStatus = 'call_ended', reason = 'Left meeting on user request.') =>
+    cleanup(finalStatus, reason);
 
   const storageState = loadStorageState();
 
@@ -139,6 +140,11 @@ async function runBotLifecycle(
       '--window-size=1280,720',
     ],
   });
+
+  if (state.aborted) {
+    await cleanup('call_ended', 'Replaced before navigation.');
+    return;
+  }
 
   context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
