@@ -107,7 +107,24 @@ export function verifyMeetLaunchToken(token) {
   return { valid: true, payload };
 }
 
-export async function dispatchRecallMeetBot({
+export function getMeetProvider() {
+  if (process.env.MEET_WORKER_URL?.trim()) return 'render';
+  if (process.env.RECALL_API_KEY?.trim()) return 'recall';
+  return null;
+}
+
+function getWorkerBaseUrl() {
+  return process.env.MEET_WORKER_URL?.trim().replace(/\/+$/, '') || '';
+}
+
+function getWorkerHeaders() {
+  const headers = { 'Content-Type': 'application/json' };
+  const secret = process.env.MEET_WORKER_SECRET?.trim();
+  if (secret) headers['x-worker-secret'] = secret;
+  return headers;
+}
+
+export async function dispatchMeetBot({
   meetingUrl,
   botName = 'Meera AI Receptionist',
   language = 'auto',
@@ -115,9 +132,13 @@ export async function dispatchRecallMeetBot({
   model = process.env.GEMINI_LIVE_MODEL,
   publicOrigin,
 }) {
-  const recallKey = process.env.RECALL_API_KEY?.trim();
-  if (!recallKey) {
-    throw new Error('RECALL_API_KEY is not configured on the server.');
+  const provider = getMeetProvider();
+  if (!provider) {
+    const err = new Error(
+      'Google Meet bot is not configured. Set MEET_WORKER_URL (Render worker) or RECALL_API_KEY in Vercel environment variables.'
+    );
+    err.statusCode = 503;
+    throw err;
   }
 
   const check = validateGoogleMeetUrl(meetingUrl);
@@ -127,15 +148,52 @@ export async function dispatchRecallMeetBot({
     throw err;
   }
 
+  const safeBotName = String(botName || 'Meera AI Receptionist').trim().slice(0, 48);
+
+  if (provider === 'render') {
+    const toolApiUrl = publicOrigin
+      ? `${publicOrigin.replace(/\/+$/, '')}/api/clinic/tool`
+      : undefined;
+
+    const res = await fetch(`${getWorkerBaseUrl()}/bots`, {
+      method: 'POST',
+      headers: getWorkerHeaders(),
+      body: JSON.stringify({
+        meetingUrl: check.normalizedUrl,
+        botName: safeBotName,
+        language,
+        voice,
+        model,
+        toolApiUrl,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      const err = new Error(data.error || `Meet worker returned HTTP ${res.status}`);
+      err.statusCode = res.status >= 400 && res.status < 500 ? res.status : 502;
+      throw err;
+    }
+
+    return {
+      botId: data.botId,
+      meetingUrl: data.meetingUrl || check.normalizedUrl,
+      botName: data.botName || safeBotName,
+      status: data.status || 'joining_call',
+      provider: 'render',
+    };
+  }
+
+  // Fallback: Recall.ai Output Media
+  const recallKey = process.env.RECALL_API_KEY?.trim();
   if (!publicOrigin || !publicOrigin.startsWith('https://')) {
     const err = new Error(
-      'Sending a bot to Google Meet requires a public HTTPS website URL (such as your Vercel deployment URL).'
+      'Recall.ai requires a public HTTPS website URL (such as your Vercel deployment URL).'
     );
     err.statusCode = 400;
     throw err;
   }
 
-  const safeBotName = String(botName || 'Meera AI Receptionist').trim().slice(0, 48);
   const launchToken = createMeetLaunchToken({
     language,
     voice,
@@ -188,13 +246,16 @@ export async function dispatchRecallMeetBot({
     botName: safeBotName,
     status: latestStatus?.code || 'joining_call',
     subCode: latestStatus?.sub_code || null,
+    provider: 'recall',
   };
 }
 
-export async function getRecallBotStatus(botId) {
-  const recallKey = process.env.RECALL_API_KEY?.trim();
-  if (!recallKey) {
-    throw new Error('RECALL_API_KEY is not configured on the server.');
+export async function getMeetBotStatus(botId) {
+  const provider = getMeetProvider();
+  if (!provider) {
+    const err = new Error('Meet bot provider is not configured.');
+    err.statusCode = 503;
+    throw err;
   }
   if (!/^[a-zA-Z0-9-]{8,80}$/.test(String(botId || ''))) {
     const err = new Error('Invalid bot ID.');
@@ -202,6 +263,26 @@ export async function getRecallBotStatus(botId) {
     throw err;
   }
 
+  if (provider === 'render') {
+    const res = await fetch(`${getWorkerBaseUrl()}/bots/${encodeURIComponent(botId)}`, {
+      headers: getWorkerHeaders(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Failed to fetch worker status (${res.status})`);
+      err.statusCode = res.status === 404 ? 404 : 502;
+      throw err;
+    }
+    return {
+      botId: data.botId,
+      status: data.status || 'unknown',
+      subCode: data.subCode || null,
+      statusMessage: data.statusMessage || null,
+      lastTranscript: data.lastTranscript || '',
+    };
+  }
+
+  const recallKey = process.env.RECALL_API_KEY?.trim();
   const res = await fetch(`${getRecallBaseUrl()}/bot/${encodeURIComponent(botId)}/`, {
     headers: {
       Authorization: `Token ${recallKey}`,
@@ -226,10 +307,12 @@ export async function getRecallBotStatus(botId) {
   };
 }
 
-export async function leaveRecallBotCall(botId) {
-  const recallKey = process.env.RECALL_API_KEY?.trim();
-  if (!recallKey) {
-    throw new Error('RECALL_API_KEY is not configured on the server.');
+export async function leaveMeetBotCall(botId) {
+  const provider = getMeetProvider();
+  if (!provider) {
+    const err = new Error('Meet bot provider is not configured.');
+    err.statusCode = 503;
+    throw err;
   }
   if (!/^[a-zA-Z0-9-]{8,80}$/.test(String(botId || ''))) {
     const err = new Error('Invalid bot ID.');
@@ -237,6 +320,21 @@ export async function leaveRecallBotCall(botId) {
     throw err;
   }
 
+  if (provider === 'render') {
+    const res = await fetch(`${getWorkerBaseUrl()}/bots/${encodeURIComponent(botId)}/leave`, {
+      method: 'POST',
+      headers: getWorkerHeaders(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Failed to remove worker bot (${res.status})`);
+      err.statusCode = res.status === 404 ? 404 : 502;
+      throw err;
+    }
+    return { success: true, botId };
+  }
+
+  const recallKey = process.env.RECALL_API_KEY?.trim();
   const res = await fetch(`${getRecallBaseUrl()}/bot/${encodeURIComponent(botId)}/leave_call/`, {
     method: 'POST',
     headers: {

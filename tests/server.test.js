@@ -21,6 +21,7 @@ test.before(async () => {
       CLINIC_DB_PATH: dbPath,
       DEMO_DB_PATH: demoDbPath,
       GEMINI_API_KEY: '',
+      MEET_WORKER_SECRET: 'test-worker-secret-123',
       RATE_LIMIT_LIVE_TOKENS: '2',
       RATE_LIMIT_DEMO_FORM: '3',
     },
@@ -145,6 +146,31 @@ test('Security: cross-origin requests are blocked, invalid tools rejected, and r
     body: JSON.stringify({ meetingUrl: 'https://meet.google.com/abc-defg-hij' }),
   });
   assert.equal(missingRecallRes.status, 503);
+
+  // Worker secret allows cross-origin tool execution from Render worker, invalid secret is blocked
+  const workerToolBad = await fetch(`http://localhost:${port}/api/clinic/tool`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://evil-attacker.example',
+      'x-worker-secret': 'wrong-secret',
+    },
+    body: JSON.stringify({ name: 'list_doctors', args: {} }),
+  });
+  assert.equal(workerToolBad.status, 403);
+
+  const workerToolOk = await fetch(`http://localhost:${port}/api/clinic/tool`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://kuraldesk-meet-worker.onrender.com',
+      'x-worker-secret': 'test-worker-secret-123',
+    },
+    body: JSON.stringify({ name: 'list_doctors', args: {} }),
+  });
+  assert.equal(workerToolOk.status, 200);
+  const workerToolData = await workerToolOk.json();
+  assert.equal(workerToolData.result.doctors.length, 4);
 
   // Rate limit on /api/live-token (configured to 2 per 10m in test env)
   const r1 = await fetch(`http://localhost:${port}/api/live-token`, {

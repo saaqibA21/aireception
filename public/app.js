@@ -741,11 +741,12 @@ async function loadHealthAndConfig() {
   if (serverHealth.requiresMeetPasscode) {
     meetPasscodeInput.classList.remove('hidden');
   }
-  if (serverHealth.hasRecallKey) {
-    meetStatusPill.textContent = 'Meet Bot Ready';
+  if (serverHealth.hasMeetBot) {
+    meetStatusPill.textContent =
+      serverHealth.meetProvider === 'render' ? 'Meet Bot Ready (Render)' : 'Meet Bot Ready';
     meetStatusPill.className = 'status-pill status-ok';
   } else {
-    meetStatusPill.textContent = 'RECALL_API_KEY Needed';
+    meetStatusPill.textContent = 'Render Worker Setup Needed';
     meetStatusPill.className = 'status-pill status-warn';
   }
 }
@@ -784,16 +785,21 @@ function startMeetPolling(botId) {
       const data = await res.json();
       if (!res.ok || !data.success) return;
 
-      meetFeedback.textContent = formatMeetStatusLabel(data.status);
+      meetFeedback.textContent = data.statusMessage || formatMeetStatusLabel(data.status);
       meetFeedback.className =
         data.status === 'fatal' ? 'form-status err' : 'form-status ok';
+
+      if (data.status === 'in_call_recording') {
+        refreshDesk();
+      }
 
       if (['call_ended', 'done', 'fatal'].includes(data.status)) {
         stopMeetPolling();
         activeMeetBotId = null;
         meetLeaveBtn.classList.add('hidden');
         meetJoinBtn.disabled = false;
-        meetStatusPill.textContent = 'Meet Bot Ready';
+        meetStatusPill.textContent =
+          serverHealth?.meetProvider === 'render' ? 'Meet Bot Ready (Render)' : 'Meet Bot Ready';
         meetStatusPill.className = 'status-pill status-ok';
       } else {
         meetStatusPill.textContent = data.status.replace(/_/g, ' ');

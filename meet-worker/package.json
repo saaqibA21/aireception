@@ -1,0 +1,17 @@
+{
+  "name": "kuraldesk-meet-worker",
+  "version": "1.0.0",
+  "description": "Self-hosted Playwright + PulseAudio Google Meet bot worker for Render",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "save-google-auth": "node scripts/save-google-auth.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "playwright": "^1.65.2"
+  }
+}

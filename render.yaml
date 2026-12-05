@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: kuraldesk-meet-worker
+    runtime: docker
+    dockerContext: ./meet-worker
+    dockerfilePath: ./meet-worker/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_LIVE_MODEL
+        value: gemini-4-live
+      - key: MEET_WORKER_SECRET
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: MEET_MAX_DURATION_SECONDS
+        value: "600"

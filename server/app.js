@@ -21,9 +21,10 @@ import {
 } from './geminiSession.js';
 import {
   createBotLiveSession,
-  dispatchRecallMeetBot,
-  getRecallBotStatus,
-  leaveRecallBotCall,
+  dispatchMeetBot,
+  getMeetBotStatus,
+  getMeetProvider,
+  leaveMeetBotCall,
 } from './recallMeet.js';
 import {
   createRateLimiter,
@@ -73,10 +74,26 @@ export function createApp() {
     keyPrefix: 'meet-bot-session',
   });
 
+  function allowWorkerOrSameOrigin(req, res, next) {
+    const workerSecret = process.env.MEET_WORKER_SECRET?.trim();
+    const provided = req.headers['x-worker-secret'];
+    if (workerSecret && typeof provided === 'string') {
+      const a = Buffer.from(provided);
+      const b = Buffer.from(workerSecret);
+      if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+        return next();
+      }
+    }
+    return requireSameOrigin(req, res, next);
+  }
+
   app.get('/api/health', (_req, res) => {
+    const meetProvider = getMeetProvider();
     res.json({
       ok: true,
       hasApiKey: Boolean(process.env.GEMINI_API_KEY?.trim()),
+      hasMeetBot: Boolean(meetProvider),
+      meetProvider,
       hasRecallKey: Boolean(process.env.RECALL_API_KEY?.trim()),
       requiresMeetPasscode: Boolean(process.env.MEET_ADMIN_KEY?.trim()),
       defaultModel: process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
@@ -116,7 +133,7 @@ export function createApp() {
     }
   });
 
-  app.post('/api/clinic/tool', requireSameOrigin, apiWriteLimiter, async (req, res) => {
+  app.post('/api/clinic/tool', allowWorkerOrSameOrigin, apiWriteLimiter, async (req, res) => {
     const { name, args } = req.body || {};
     if (!name || !ALLOWED_TOOL_NAMES.has(name)) {
       return res.status(400).json({ success: false, error: 'Invalid clinic tool name.' });
@@ -153,12 +170,12 @@ export function createApp() {
         error: 'GEMINI_API_KEY is not configured on the server.',
       });
     }
-    if (!process.env.RECALL_API_KEY?.trim()) {
+    if (!getMeetProvider()) {
       return res.status(503).json({
         success: false,
-        code: 'MISSING_RECALL_KEY',
+        code: 'MISSING_MEET_PROVIDER',
         error:
-          'Google Meet bot requires RECALL_API_KEY in your Vercel environment variables.',
+          'Google Meet bot is not configured. Set MEET_WORKER_URL (Render) or RECALL_API_KEY in Vercel environment variables.',
       });
     }
 
@@ -188,7 +205,7 @@ export function createApp() {
 
     try {
       const { meetingUrl, botName, language, voice, model } = req.body || {};
-      const bot = await dispatchRecallMeetBot({
+      const bot = await dispatchMeetBot({
         meetingUrl,
         botName,
         language,
@@ -222,7 +239,7 @@ export function createApp() {
 
   app.get('/api/meet/status/:botId', requireSameOrigin, async (req, res) => {
     try {
-      const status = await getRecallBotStatus(req.params.botId);
+      const status = await getMeetBotStatus(req.params.botId);
       return res.json({ success: true, ...status });
     } catch (err) {
       const status = err.statusCode || 500;
@@ -235,7 +252,7 @@ export function createApp() {
 
   app.post('/api/meet/leave/:botId', requireSameOrigin, apiWriteLimiter, async (req, res) => {
     try {
-      const result = await leaveRecallBotCall(req.params.botId);
+      const result = await leaveMeetBotCall(req.params.botId);
       return res.json(result);
     } catch (err) {
       const status = err.statusCode || 500;

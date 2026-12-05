@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createMeetLaunchToken,
+  getMeetProvider,
   validateGoogleMeetUrl,
   verifyMeetLaunchToken,
 } from '../server/recallMeet.js';
@@ -31,4 +32,20 @@ test('createMeetLaunchToken and verifyMeetLaunchToken sign and verify payloads s
   // Tampering with token must fail verification
   const tampered = `${token.slice(0, -2)}xx`;
   assert.equal(verifyMeetLaunchToken(tampered).valid, false);
+});
+
+test('getMeetProvider selects render when MEET_WORKER_URL is configured', () => {
+  const prevWorker = process.env.MEET_WORKER_URL;
+  const prevRecall = process.env.RECALL_API_KEY;
+  delete process.env.MEET_WORKER_URL;
+  delete process.env.RECALL_API_KEY;
+  assert.equal(getMeetProvider(), null);
+
+  process.env.MEET_WORKER_URL = 'https://worker.onrender.com';
+  assert.equal(getMeetProvider(), 'render');
+
+  if (prevWorker === undefined) delete process.env.MEET_WORKER_URL;
+  else process.env.MEET_WORKER_URL = prevWorker;
+  if (prevRecall === undefined) delete process.env.RECALL_API_KEY;
+  else process.env.RECALL_API_KEY = prevRecall;
 });
