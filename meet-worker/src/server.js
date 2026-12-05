@@ -21,6 +21,15 @@ function requireWorkerAuth(req, res, next) {
   return next();
 }
 
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'kuraldesk-meet-worker',
+    message: 'KuralDesk Google Meet Worker is running. Use the Vercel website to dispatch bots.',
+    health: '/health',
+  });
+});
+
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,
