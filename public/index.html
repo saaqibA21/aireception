@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KuralDesk AI — Multilingual AI Voice Receptionist (Tamil, English &amp; Malayalam)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="#top" class="brand">
+          <div class="brand-badge" aria-hidden="true">KD</div>
+          <div>
+            <span class="brand-name">KuralDesk AI</span>
+            <span class="brand-tag">AI Voice Receptionist</span>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#live-demo">Try Live Demo</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#industries">Industries</a>
+          <a href="#security">Safety</a>
+        </nav>
+
+        <div class="nav-actions">
+          <span id="apiStatusBadge" class="status-pill status-checking">Checking demo...</span>
+          <a href="#book-demo" class="btn btn-primary btn-sm">Book a Demo</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span>Multilingual Voice AI</span>
+              <span class="dot-sep">&middot;</span>
+              <span>தமிழ் &middot; English &middot; മലയാളം</span>
+            </div>
+            <h1>
+              Hire an AI Voice Receptionist That Speaks Natural Tamil &amp; Books Appointments
+              24/7
+            </h1>
+            <p class="hero-sub">
+              Answer every customer call in real time with human-like fluency in
+              <strong>Tamil</strong>, <strong>English</strong>, and <strong>Malayalam</strong>.
+              Check doctor or staff availability, book appointments, reschedule slots, and keep
+              your reception desk synced automatically.
+            </p>
+            <div class="hero-ctas">
+              <a href="#live-demo" class="btn btn-primary btn-lg">Try Live Voice Demo</a>
+              <a href="#book-demo" class="btn btn-outline btn-lg">Book a Demo</a>
+            </div>
+            <div class="trust-row">
+              <span>Sub-second voice response</span>
+              <span>&bull;</span>
+              <span>Natural barge-in &amp; interruption</span>
+              <span>&bull;</span>
+              <span>Custom tailored for your business</span>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-card-top">
+              <span class="pill-live"><span class="dot"></span> Sample Live Call Flow</span>
+              <span class="muted small">Tamil / English / Malayalam</span>
+            </div>
+            <div class="preview-chat">
+              <div class="preview-bubble ai">
+                <strong>Meera AI:</strong> வணக்கம்! காவேரி கேர் கிளினிக்கிற்கு வரவேற்கிறோம்.
+                உங்களுக்கு எந்த டாக்டர் appointment வேணும்?
+              </div>
+              <div class="preview-bubble caller">
+                <strong>Caller:</strong> நாளைக்கு காலைல 10:30-க்கு dental appointment இருக்கா?
+              </div>
+              <div class="preview-action">
+                Checked Dr. Arunachalam's schedule &rarr; Confirmed 10:30 AM (#APT-1004)
+              </div>
+              <div class="preview-bubble ai">
+                <strong>Meera AI:</strong> கண்டிப்பா! நாளைக்கு 10:30 AM-க்கு Dr. அருணாச்சலம்
+                கிட்ட உங்க appointment confirm ஆயிடுச்சு.
+              </div>
+            </div>
+            <a href="#live-demo" class="hero-card-link">Speak with Meera live below &darr;</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Embedded Interactive Live Demo -->
+      <section id="live-demo" class="demo-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Interactive Product Demo</span>
+              <h2>Test Our AI Voice Receptionist Right Now</h2>
+              <p class="muted">
+                This live sandbox simulates <strong>Kaveri Care Clinic</strong>. Click
+                <strong>Start Live Demo Call</strong>, allow microphone access, and speak in Tamil,
+                English, or Malayalam to book or check an appointment.
+              </p>
+            </div>
+            <div class="demo-controls-meta">
+              <div class="control-pill">
+                <label for="voiceSelect">Voice</label>
+                <select id="voiceSelect" aria-label="AI Receptionist Voice"></select>
+              </div>
+              <div class="control-pill">
+                <label for="modelSelect">Engine</label>
+                <select id="modelSelect" aria-label="Gemini Live Model"></select>
+              </div>
+            </div>
+          </div>
+
+          <div id="apiKeyBanner" class="banner hidden" role="alert">
+            <strong>Demo Server Notice:</strong> Live voice calls require
+            <code>GEMINI_API_KEY</code> in the server environment variables. You can still explore
+            the clinic booking desk and submit the <strong>Book a Demo</strong> form below.
+          </div>
+
+          <div class="demo-grid">
+            <!-- Left: Live Voice Call Console -->
+            <div class="panel call-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Live Web Call &mdash; Meera AI</h3>
+                  <p class="muted small">Protected via single-use ephemeral session tokens</p>
+                </div>
+                <div class="call-timer" id="callTimer">00:00</div>
+              </div>
+
+              <div class="lang-bar" role="group" aria-label="Preferred Call Language">
+                <button class="lang-btn active" data-lang="auto" type="button">
+                  Auto (தமிழ் / EN / മലയാളം)
+                </button>
+                <button class="lang-btn" data-lang="ta" type="button">தமிழ் (Tamil)</button>
+                <button class="lang-btn" data-lang="en" type="button">English</button>
+                <button class="lang-btn" data-lang="ml" type="button">മലയാളം (Malayalam)</button>
+              </div>
+
+              <div class="shield-bar" role="group" aria-label="Voice Isolation Controls">
+                <button
+                  id="noiseShieldBtn"
+                  class="shield-btn active"
+                  type="button"
+                  title="Filters room hum &amp; prevents distant TV or crowd speech from interrupting Meera"
+                >
+                  Crowd / TV Shield: ON
+                </button>
+                <button
+                  id="pttModeBtn"
+                  class="shield-btn"
+                  type="button"
+                  title="Only transmit your voice while holding the Speak button or Spacebar"
+                >
+                  Push-to-Talk: OFF
+                </button>
+                <span id="gateIndicator" class="gate-pill hidden">Voice Gate: Ready</span>
+              </div>
+
+              <div class="call-stage">
+                <div id="voiceOrb" class="voice-orb state-idle">
+                  <div class="orb-ring ring-1"></div>
+                  <div class="orb-ring ring-2"></div>
+                  <div class="orb-core">
+                    <span class="orb-avatar">மீரா</span>
+                    <span class="orb-sub">Meera AI</span>
+                  </div>
+                </div>
+
+                <div class="call-status-text" id="callStatusText">
+                  Ready to connect. Click Start Live Demo Call and speak naturally.
+                </div>
+
+                <div class="call-controls">
+                  <button
+                    id="muteBtn"
+                    class="btn btn-secondary"
+                    type="button"
+                    disabled
+                    title="Mute or unmute microphone"
+                  >
+                    <span id="muteIcon">Mic On</span>
+                  </button>
+
+                  <button
+                    id="pttHoldBtn"
+                    class="btn btn-ptt hidden"
+                    type="button"
+                    disabled
+                    title="Hold button or Spacebar to speak in very loud environments"
+                  >
+                    Hold to Speak (Space)
+                  </button>
+
+                  <button id="callBtn" class="btn btn-call" type="button">
+                    <span id="callBtnLabel">Start Live Demo Call</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="quick-prompts">
+                <span class="muted small">Try saying:</span>
+                <span class="sample-chip">"வணக்கம், எனக்கு நாளைக்கு dental appointment வேணும்"</span>
+                <span class="sample-chip">"Book Dr. Kavitha today at 4 PM"</span>
+                <span class="sample-chip">"നാളെ ഡോ. മീനാക്ഷിയുടെ appointment കിട്ടുമോ?"</span>
+              </div>
+
+              <div class="transcript-section">
+                <div class="transcript-header">
+                  <h4>Live Transcript &amp; Booking Actions</h4>
+                  <button id="clearLogBtn" class="btn-link" type="button">Clear</button>
+                </div>
+                <div id="transcriptLog" class="transcript-log">
+                  <div class="empty-state">
+                    Start the demo call to talk with Meera. Live transcriptions and appointment
+                    actions appear here in real time.
+                  </div>
+                </div>
+                <form id="textAssistForm" class="text-assist">
+                  <input
+                    id="textAssistInput"
+                    type="text"
+                    placeholder="Optional: type a name, phone number, or message during the call..."
+                    disabled
+                  />
+                  <button id="textAssistBtn" type="submit" class="btn btn-secondary" disabled>
+                    Send
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right: Live Syncing Clinic Desk -->
+            <div class="panel desk-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Live Clinic Reception Desk</h3>
+                  <p class="muted small">Watch appointments update automatically as you speak</p>
+                </div>
+                <div class="date-controls">
+                  <button class="date-chip active" data-date-mode="today" type="button">
+                    Today
+                  </button>
+                  <button class="date-chip" data-date-mode="tomorrow" type="button">
+                    Tomorrow
+                  </button>
+                  <input id="datePicker" type="date" aria-label="Select clinic date" />
+                </div>
+              </div>
+
+              <div class="desk-section">
+                <div class="section-title-row">
+                  <h4>Booked Appointments (<span id="appointmentsCount">0</span>)</h4>
+                  <span class="live-dot-label"><span class="dot"></span> Live Sync</span>
+                </div>
+                <div id="appointmentsList" class="appointments-list"></div>
+              </div>
+
+              <div class="desk-section">
+                <h4>Doctors &amp; Open Time Slots</h4>
+                <div id="doctorsGrid" class="doctors-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Capabilities Section -->
+      <section id="capabilities" class="section-pad">
+        <div class="container">
+          <div class="section-center">
+            <span class="section-kicker">Built for Real Customer Calls</span>
+            <h2>Everything a Front-Desk Receptionist Does &mdash; Instantly</h2>
+          </div>
+
+          <div class="cards-grid-4">
+            <article class="feature-card">
+              <div class="feature-icon">TA/ML</div>
+              <h3>Natural Tamil, English &amp; Malayalam</h3>
+              <p>
+                Understands regional accents and everyday mixed speech (Tanglish / Manglish) without
+                robotic menu trees.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">24/7</div>
+              <h3>Real-Time Slot Verification</h3>
+              <p>
+                Checks open schedules before confirming, prevents double bookings, and handles
+                reschedules or cancellations automatically.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">&lt;1s</div>
+              <h3>Low-Latency Barge-In</h3>
+              <p>
+                Streamed native audio lets callers interrupt naturally mid-sentence just like a
+                real phone conversation.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">API</div>
+              <h3>Tailored to Your Workflow</h3>
+              <p>
+                We customize scripts, doctors/staff rosters, clinic hours, and calendar sync to fit
+                your exact operation.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Industries Section -->
+      <section id="industries" class="section-pad section-tinted">
+        <div class="container">
+          <div class="section-center">
+            <span class="section-kicker">Custom Deployments</span>
+            <h2>Ready for Any Appointment-Driven Business</h2>
+          </div>
+
+          <div class="cards-grid-3">
+            <article class="industry-card">
+              <h3>Clinics &amp; Dental Centers</h3>
+              <p>
+                Route patients by symptom or specialty, share doctor timings, and confirm slots in
+                Tamil, English, or Malayalam.
+              </p>
+            </article>
+            <article class="industry-card">
+              <h3>Diagnostic Labs &amp; Hospitals</h3>
+              <p>
+                Answer preparation questions, book home sample pickups, and reduce front-desk hold
+                queues during peak morning hours.
+              </p>
+            </article>
+            <article class="industry-card">
+              <h3>Salons, Spas &amp; Consultancies</h3>
+              <p>
+                Match clients with available stylists or advisors, handle reschedules over web or
+                voice, and capture every missed call.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Security & Safety Section -->
+      <section id="security" class="section-pad">
+        <div class="container security-box">
+          <div>
+            <span class="section-kicker">Security &amp; API Safety</span>
+            <h2>Built with Strict Key Isolation &amp; Abuse Protection</h2>
+            <p class="muted">
+              Designed for safe cloud hosting on Vercel without exposing credentials or leaving open
+              endpoints.
+            </p>
+          </div>
+          <ul class="security-list">
+            <li>
+              <strong>Zero API Key Exposure:</strong> Master credentials remain strictly in
+              server-side environment variables and are never sent to the browser.
+            </li>
+            <li>
+              <strong>Single-Use Ephemeral Tokens:</strong> Each live demo call receives a short-lived
+              1-use token locked on the server to the receptionist prompt, tools, and model.
+            </li>
+            <li>
+              <strong>Origin &amp; Rate-Limit Guardrails:</strong> Per-IP rate limiting, same-origin
+              checks, honeypot spam traps, and automatic 5-minute demo session caps prevent quota
+              abuse.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Book a Demo Section (No Pricing) -->
+      <section id="book-demo" class="section-pad demo-cta-section">
+        <div class="container book-grid">
+          <div class="book-copy">
+            <span class="section-kicker light">Get Your Own AI Receptionist</span>
+            <h2>Book a Personalized Demo for Your Business</h2>
+            <p>
+              Want Meera customized with your business name, staff schedule, languages, and booking
+              system? Book a 1-on-1 walkthrough and we will build a tailored live prototype for your
+              team.
+            </p>
+            <ul class="book-points">
+              <li>Custom voice persona in Tamil, English, Malayalam &amp; more</li>
+              <li>Website call widget + optional phone/WhatsApp integration</li>
+              <li>Guided setup &amp; custom rollout &mdash; request a demo to get started</li>
+            </ul>
+          </div>
+
+          <form id="bookDemoForm" class="book-form" novalidate>
+            <h3>Book a Demo</h3>
+            <p class="muted small">Tell us about your business and we will reach out shortly.</p>
+
+            <!-- Honeypot anti-bot field -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="websiteHp">Website</label>
+              <input id="websiteHp" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-row">
+              <label for="contactName">Your Name *</label>
+              <input
+                id="contactName"
+                name="contactName"
+                type="text"
+                required
+                placeholder="e.g. Karthik Sundaram"
+              />
+            </div>
+
+            <div class="form-row">
+              <label for="businessName">Clinic / Business Name *</label>
+              <input
+                id="businessName"
+                name="businessName"
+                type="text"
+                required
+                placeholder="e.g. Sri Murugan Dental Care"
+              />
+            </div>
+
+            <div class="form-row">
+              <label for="contactInfo">Phone Number or Work Email *</label>
+              <input
+                id="contactInfo"
+                name="contactInfo"
+                type="text"
+                required
+                placeholder="e.g. +91 98400 12345 or team@clinic.com"
+              />
+            </div>
+
+            <div class="form-row">
+              <label for="businessType">Business Type</label>
+              <select id="businessType" name="businessType">
+                <option value="Medical / Dental Clinic">Medical / Dental Clinic</option>
+                <option value="Diagnostic Lab / Hospital">Diagnostic Lab / Hospital</option>
+                <option value="Salon / Wellness Studio">Salon / Wellness Studio</option>
+                <option value="Consulting / Professional Services">
+                  Consulting / Professional Services
+                </option>
+                <option value="Other Appointment Business">Other Appointment Business</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label>Languages Needed</label>
+              <div class="checkbox-row">
+                <label class="chk"><input type="checkbox" name="languages" value="Tamil" checked /> Tamil</label>
+                <label class="chk"><input type="checkbox" name="languages" value="English" checked /> English</label>
+                <label class="chk"><input type="checkbox" name="languages" value="Malayalam" checked /> Malayalam</label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label for="demoNotes">What should your AI receptionist handle?</label>
+              <textarea
+                id="demoNotes"
+                name="notes"
+                rows="3"
+                placeholder="e.g. Appointment booking, doctor timings, rescheduling..."
+              ></textarea>
+            </div>
+
+            <button id="bookDemoBtn" type="submit" class="btn btn-primary btn-full">
+              Book a Demo
+            </button>
+            <div id="bookDemoStatus" class="form-status hidden" role="status"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>KuralDesk AI</strong> &mdash; Multilingual AI Voice Receptionist
+        </div>
+        <div class="footer-links">
+          <a href="#live-demo">Try Live Demo</a>
+          <a href="#book-demo">Book a Demo</a>
+          <a href="#security">Security</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

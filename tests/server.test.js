@@ -1,0 +1,195 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import WebSocket from 'ws';
+
+const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'clinic-http-test-'));
+const dbPath = path.join(tempDir, 'clinic-db.json');
+const demoDbPath = path.join(tempDir, 'demo-requests.json');
+
+let serverProc;
+const port = 3457;
+
+test.before(async () => {
+  serverProc = spawn(process.execPath, ['server/index.js'], {
+    env: {
+      ...process.env,
+      PORT: String(port),
+      CLINIC_DB_PATH: dbPath,
+      DEMO_DB_PATH: demoDbPath,
+      GEMINI_API_KEY: '',
+      RATE_LIMIT_LIVE_TOKENS: '2',
+      RATE_LIMIT_DEMO_FORM: '3',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Server start timeout')), 12000);
+    serverProc.stdout.on('data', (chunk) => {
+      if (chunk.toString().includes(`http://localhost:${port}`)) {
+        clearTimeout(timeout);
+        resolve();
+      }
+    });
+    serverProc.stderr.on('data', (chunk) => {
+      const text = chunk.toString();
+      if (text.includes('EADDRINUSE')) {
+        clearTimeout(timeout);
+        reject(new Error(text));
+      }
+    });
+  });
+});
+
+test.after(async () => {
+  serverProc?.kill('SIGTERM');
+  await fs.rm(tempDir, { recursive: true, force: true });
+});
+
+test('REST endpoints, security headers, and static assets respond properly', async () => {
+  const healthRes = await fetch(`http://localhost:${port}/api/health`);
+  assert.equal(healthRes.status, 200);
+  assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(healthRes.headers.get('x-frame-options'), 'DENY');
+  const health = await healthRes.json();
+  assert.equal(health.ok, true);
+  assert.equal(health.hasApiKey, false);
+
+  const htmlRes = await fetch(`http://localhost:${port}/`);
+  assert.equal(htmlRes.status, 200);
+  const html = await htmlRes.text();
+  assert.ok(html.includes('KuralDesk AI'));
+  assert.ok(html.includes('Book a Demo'));
+  assert.ok(!html.includes('AQ.Ab8'));
+  assert.ok(!html.includes('AIza'));
+
+  const workletRes = await fetch(`http://localhost:${port}/worklets/pcm-capture.js`);
+  assert.equal(workletRes.status, 200);
+
+  const playbackWorkletRes = await fetch(`http://localhost:${port}/worklets/pcm-playback.js`);
+  assert.equal(playbackWorkletRes.status, 200);
+
+  const docsRes = await fetch(`http://localhost:${port}/api/doctors`);
+  const docsData = await docsRes.json();
+  assert.equal(docsData.doctors.length, 4);
+
+  const postRes = await fetch(`http://localhost:${port}/api/appointments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      patientName: 'Lakshmi Devi',
+      phone: '9840998877',
+      doctorQuery: 'Dr. Kavitha',
+      date: 'tomorrow',
+      time: '10:30 AM',
+      reason: 'Checkup',
+      language: 'ta',
+    }),
+  });
+  assert.equal(postRes.status, 201);
+  const created = await postRes.json();
+  assert.equal(created.success, true);
+  assert.ok(created.appointment.id.startsWith('APT-'));
+});
+
+test('Security: cross-origin requests are blocked, invalid tools rejected, and rate limiting enforces limits', async () => {
+  const evilTokenRes = await fetch(`http://localhost:${port}/api/live-token`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://evil-attacker.example',
+    },
+    body: JSON.stringify({ language: 'ta' }),
+  });
+  assert.equal(evilTokenRes.status, 403);
+
+  const evilDemoRes = await fetch(`http://localhost:${port}/api/demo-requests`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://evil-attacker.example',
+    },
+    body: JSON.stringify({
+      contactName: 'Attacker',
+      businessName: 'Test',
+      contactInfo: 'test@example.com',
+    }),
+  });
+  assert.equal(evilDemoRes.status, 403);
+
+  const badToolRes = await fetch(`http://localhost:${port}/api/clinic/tool`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'drop_database', args: {} }),
+  });
+  assert.equal(badToolRes.status, 400);
+
+  // Rate limit on /api/live-token (configured to 2 per 10m in test env)
+  const r1 = await fetch(`http://localhost:${port}/api/live-token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  assert.equal(r1.status, 503); // no key configured
+  const r2 = await fetch(`http://localhost:${port}/api/live-token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  assert.equal(r2.status, 503);
+  const r3 = await fetch(`http://localhost:${port}/api/live-token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  assert.equal(r3.status, 429);
+});
+
+test('Book a Demo endpoint validates and saves requests', async () => {
+  const badRes = await fetch(`http://localhost:${port}/api/demo-requests`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contactName: 'A' }),
+  });
+  assert.equal(badRes.status, 400);
+
+  const okRes = await fetch(`http://localhost:${port}/api/demo-requests`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contactName: 'Karthik Sundaram',
+      businessName: 'Sri Murugan Dental',
+      contactInfo: '+91 98400 12345',
+      businessType: 'Medical / Dental Clinic',
+      languages: ['Tamil', 'English'],
+      notes: 'Appointment booking demo',
+    }),
+  });
+  assert.equal(okRes.status, 201);
+  const data = await okRes.json();
+  assert.equal(data.success, true);
+  assert.ok(data.referenceId.startsWith('DEMO-'));
+});
+
+test('Vercel serverless entry point exports Express app cleanly', async () => {
+  const mod = await import('../api/index.js');
+  assert.equal(typeof mod.default, 'function');
+});
+
+test('WebSocket returns MISSING_API_KEY error cleanly when key is unset', async () => {
+  const ws = new WebSocket(`ws://localhost:${port}/ws`);
+  await new Promise((resolve) => ws.on('open', resolve));
+
+  const reply = await new Promise((resolve) => {
+    ws.on('message', (raw) => resolve(JSON.parse(raw.toString())));
+    ws.send(JSON.stringify({ type: 'start_call', language: 'ta' }));
+  });
+
+  assert.equal(reply.type, 'error');
+  assert.equal(reply.code, 'MISSING_API_KEY');
+  ws.close();
+});
