@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -18,6 +19,12 @@ import {
   DEFAULT_LIVE_MODEL,
   mintLiveEphemeralToken,
 } from './geminiSession.js';
+import {
+  createBotLiveSession,
+  dispatchRecallMeetBot,
+  getRecallBotStatus,
+  leaveRecallBotCall,
+} from './recallMeet.js';
 import {
   createRateLimiter,
   requireSameOrigin,
@@ -54,10 +61,24 @@ export function createApp() {
     keyPrefix: 'api-write',
   });
 
+  const meetJoinLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: Number(process.env.RATE_LIMIT_MEET_BOTS || 4),
+    keyPrefix: 'meet-join',
+  });
+
+  const botSessionLimiter = createRateLimiter({
+    windowMs: 10 * 60 * 1000,
+    maxRequests: Number(process.env.RATE_LIMIT_MEET_BOTS || 8),
+    keyPrefix: 'meet-bot-session',
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
       hasApiKey: Boolean(process.env.GEMINI_API_KEY?.trim()),
+      hasRecallKey: Boolean(process.env.RECALL_API_KEY?.trim()),
+      requiresMeetPasscode: Boolean(process.env.MEET_ADMIN_KEY?.trim()),
       defaultModel: process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
       defaultVoice: process.env.GEMINI_VOICE_NAME || 'Kore',
       allowedModels: ALLOWED_MODELS,
@@ -121,6 +142,106 @@ export function createApp() {
       return res.status(500).json({
         success: false,
         error: 'Unable to submit demo request right now. Please try again.',
+      });
+    }
+  });
+
+  app.post('/api/meet/join', requireSameOrigin, meetJoinLimiter, async (req, res) => {
+    if (!process.env.GEMINI_API_KEY?.trim()) {
+      return res.status(503).json({
+        success: false,
+        error: 'GEMINI_API_KEY is not configured on the server.',
+      });
+    }
+    if (!process.env.RECALL_API_KEY?.trim()) {
+      return res.status(503).json({
+        success: false,
+        code: 'MISSING_RECALL_KEY',
+        error:
+          'Google Meet bot requires RECALL_API_KEY in your Vercel environment variables.',
+      });
+    }
+
+    const adminKey = process.env.MEET_ADMIN_KEY?.trim();
+    if (adminKey) {
+      const provided = String(req.body?.passcode || req.headers['x-meet-key'] || '');
+      const a = Buffer.from(provided);
+      const b = Buffer.from(adminKey);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return res.status(401).json({
+          success: false,
+          error: 'Invalid Meet passcode.',
+        });
+      }
+    }
+
+    const forwardedHost = req.headers['x-forwarded-host'] || req.headers.host;
+    const forwardedProto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const inferredOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : '';
+    const publicOrigin =
+      process.env.PUBLIC_APP_URL?.trim() ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : '') ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
+      inferredOrigin;
+
+    try {
+      const { meetingUrl, botName, language, voice, model } = req.body || {};
+      const bot = await dispatchRecallMeetBot({
+        meetingUrl,
+        botName,
+        language,
+        voice,
+        model,
+        publicOrigin,
+      });
+      return res.status(201).json({ success: true, ...bot });
+    } catch (err) {
+      const status = err.statusCode || 500;
+      return res.status(status).json({
+        success: false,
+        error: err.message || 'Failed to dispatch Google Meet bot.',
+      });
+    }
+  });
+
+  app.post('/api/meet/bot-session', requireSameOrigin, botSessionLimiter, async (req, res) => {
+    try {
+      const { launch } = req.body || {};
+      const sessionInfo = await createBotLiveSession(launch);
+      return res.json({ success: true, ...sessionInfo });
+    } catch (err) {
+      const status = err.statusCode || 500;
+      return res.status(status).json({
+        success: false,
+        error: err.message || 'Unauthorized bot session.',
+      });
+    }
+  });
+
+  app.get('/api/meet/status/:botId', requireSameOrigin, async (req, res) => {
+    try {
+      const status = await getRecallBotStatus(req.params.botId);
+      return res.json({ success: true, ...status });
+    } catch (err) {
+      const status = err.statusCode || 500;
+      return res.status(status).json({
+        success: false,
+        error: err.message || 'Could not fetch bot status.',
+      });
+    }
+  });
+
+  app.post('/api/meet/leave/:botId', requireSameOrigin, apiWriteLimiter, async (req, res) => {
+    try {
+      const result = await leaveRecallBotCall(req.params.botId);
+      return res.json(result);
+    } catch (err) {
+      const status = err.statusCode || 500;
+      return res.status(status).json({
+        success: false,
+        error: err.message || 'Could not remove bot from meeting.',
       });
     }
   });

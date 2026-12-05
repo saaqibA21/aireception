@@ -272,6 +272,52 @@
               </div>
             </div>
           </div>
+
+          <!-- Google Meet Bot Launcher -->
+          <div class="panel meet-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Send Meera AI to a Google Meet Call</h3>
+                <p class="muted small">
+                  Paste any Google Meet link and Meera will join as a participant, listen, and
+                  speak in Tamil, English, or Malayalam (powered by Recall.ai Output Media).
+                </p>
+              </div>
+              <span id="meetStatusPill" class="status-pill status-checking">Checking Meet Bot...</span>
+            </div>
+
+            <form id="meetJoinForm" class="meet-form">
+              <input
+                id="meetUrlInput"
+                name="meetingUrl"
+                type="url"
+                required
+                placeholder="https://meet.google.com/abc-defg-hij"
+              />
+              <input
+                id="meetBotNameInput"
+                name="botName"
+                type="text"
+                value="Meera AI Receptionist"
+                placeholder="Bot display name"
+              />
+              <input
+                id="meetPasscodeInput"
+                name="passcode"
+                type="password"
+                class="hidden"
+                placeholder="Host passcode"
+              />
+              <button id="meetJoinBtn" type="submit" class="btn btn-primary">
+                Send Bot to Meet
+              </button>
+              <button id="meetLeaveBtn" type="button" class="btn btn-secondary hidden">
+                Leave Meet
+              </button>
+            </form>
+
+            <div id="meetFeedback" class="form-status hidden" role="status"></div>
+          </div>
         </div>
       </section>
 

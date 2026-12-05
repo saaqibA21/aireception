@@ -73,6 +73,10 @@ test('REST endpoints, security headers, and static assets respond properly', asy
   const playbackWorkletRes = await fetch(`http://localhost:${port}/worklets/pcm-playback.js`);
   assert.equal(playbackWorkletRes.status, 200);
 
+  const meetBotHtmlRes = await fetch(`http://localhost:${port}/meet-bot.html`);
+  assert.equal(meetBotHtmlRes.status, 200);
+  assert.equal(meetBotHtmlRes.headers.get('x-frame-options'), null);
+
   const docsRes = await fetch(`http://localhost:${port}/api/doctors`);
   const docsData = await docsRes.json();
   assert.equal(docsData.doctors.length, 4);
@@ -127,6 +131,20 @@ test('Security: cross-origin requests are blocked, invalid tools rejected, and r
     body: JSON.stringify({ name: 'drop_database', args: {} }),
   });
   assert.equal(badToolRes.status, 400);
+
+  const badBotSessionRes = await fetch(`http://localhost:${port}/api/meet/bot-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ launch: 'forged.token' }),
+  });
+  assert.equal(badBotSessionRes.status, 403);
+
+  const missingRecallRes = await fetch(`http://localhost:${port}/api/meet/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ meetingUrl: 'https://meet.google.com/abc-defg-hij' }),
+  });
+  assert.equal(missingRecallRes.status, 503);
 
   // Rate limit on /api/live-token (configured to 2 per 10m in test env)
   const r1 = await fetch(`http://localhost:${port}/api/live-token`, {

@@ -26,6 +26,17 @@ const noiseShieldBtn = document.getElementById('noiseShieldBtn');
 const pttModeBtn = document.getElementById('pttModeBtn');
 const pttHoldBtn = document.getElementById('pttHoldBtn');
 const gateIndicator = document.getElementById('gateIndicator');
+const meetJoinForm = document.getElementById('meetJoinForm');
+const meetUrlInput = document.getElementById('meetUrlInput');
+const meetBotNameInput = document.getElementById('meetBotNameInput');
+const meetPasscodeInput = document.getElementById('meetPasscodeInput');
+const meetJoinBtn = document.getElementById('meetJoinBtn');
+const meetLeaveBtn = document.getElementById('meetLeaveBtn');
+const meetStatusPill = document.getElementById('meetStatusPill');
+const meetFeedback = document.getElementById('meetFeedback');
+
+let activeMeetBotId = null;
+let meetPollTimer = null;
 
 let selectedLanguage = 'auto';
 let noisyMode = true;
@@ -726,7 +737,131 @@ async function loadHealthAndConfig() {
     apiStatusBadge.className = 'status-pill status-warn';
     apiKeyBanner.classList.remove('hidden');
   }
+
+  if (serverHealth.requiresMeetPasscode) {
+    meetPasscodeInput.classList.remove('hidden');
+  }
+  if (serverHealth.hasRecallKey) {
+    meetStatusPill.textContent = 'Meet Bot Ready';
+    meetStatusPill.className = 'status-pill status-ok';
+  } else {
+    meetStatusPill.textContent = 'RECALL_API_KEY Needed';
+    meetStatusPill.className = 'status-pill status-warn';
+  }
 }
+
+function formatMeetStatusLabel(code) {
+  switch (code) {
+    case 'joining_call':
+      return 'Joining Google Meet...';
+    case 'in_waiting_room':
+      return 'Waiting in lobby — click Admit in Google Meet!';
+    case 'in_call_not_recording':
+    case 'in_call_recording':
+      return 'Meera AI is live inside Google Meet!';
+    case 'call_ended':
+    case 'done':
+      return 'Bot left the Google Meet call.';
+    case 'fatal':
+      return 'Bot encountered an error joining the meeting.';
+    default:
+      return `Status: ${code}`;
+  }
+}
+
+function stopMeetPolling() {
+  if (meetPollTimer) {
+    clearInterval(meetPollTimer);
+    meetPollTimer = null;
+  }
+}
+
+function startMeetPolling(botId) {
+  stopMeetPolling();
+  meetPollTimer = setInterval(async () => {
+    try {
+      const res = await fetch(`/api/meet/status/${encodeURIComponent(botId)}`);
+      const data = await res.json();
+      if (!res.ok || !data.success) return;
+
+      meetFeedback.textContent = formatMeetStatusLabel(data.status);
+      meetFeedback.className =
+        data.status === 'fatal' ? 'form-status err' : 'form-status ok';
+
+      if (['call_ended', 'done', 'fatal'].includes(data.status)) {
+        stopMeetPolling();
+        activeMeetBotId = null;
+        meetLeaveBtn.classList.add('hidden');
+        meetJoinBtn.disabled = false;
+        meetStatusPill.textContent = 'Meet Bot Ready';
+        meetStatusPill.className = 'status-pill status-ok';
+      } else {
+        meetStatusPill.textContent = data.status.replace(/_/g, ' ');
+      }
+    } catch {
+      // Ignore transient poll errors
+    }
+  }, 4000);
+}
+
+meetJoinForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  meetFeedback.classList.add('hidden');
+  meetJoinBtn.disabled = true;
+  meetJoinBtn.textContent = 'Dispatching...';
+
+  try {
+    const res = await fetch('/api/meet/join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        meetingUrl: meetUrlInput.value.trim(),
+        botName: meetBotNameInput.value.trim() || 'Meera AI Receptionist',
+        passcode: meetPasscodeInput.value,
+        language: selectedLanguage,
+        voice: voiceSelect.value,
+        model: modelSelect.value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Could not dispatch Meet bot.');
+    }
+
+    activeMeetBotId = data.botId;
+    meetLeaveBtn.classList.remove('hidden');
+    meetStatusPill.textContent = 'Joining Meet';
+    meetStatusPill.className = 'status-pill status-ok';
+    meetFeedback.textContent = `${data.botName} is joining ${data.meetingUrl}. Remember to admit the bot if your Meet has a waiting room!`;
+    meetFeedback.className = 'form-status ok';
+    startMeetPolling(activeMeetBotId);
+  } catch (err) {
+    meetJoinBtn.disabled = false;
+    meetFeedback.textContent = err?.message || 'Failed to send bot to Google Meet.';
+    meetFeedback.className = 'form-status err';
+  } finally {
+    meetJoinBtn.textContent = 'Send Bot to Meet';
+  }
+});
+
+meetLeaveBtn.addEventListener('click', async () => {
+  if (!activeMeetBotId) return;
+  meetLeaveBtn.disabled = true;
+  try {
+    await fetch(`/api/meet/leave/${encodeURIComponent(activeMeetBotId)}`, {
+      method: 'POST',
+    });
+    stopMeetPolling();
+    activeMeetBotId = null;
+    meetLeaveBtn.classList.add('hidden');
+    meetJoinBtn.disabled = false;
+    meetStatusPill.textContent = 'Meet Bot Ready';
+    meetFeedback.textContent = 'Leave command sent to Meera AI.';
+    meetFeedback.className = 'form-status ok';
+  } finally {
+    meetLeaveBtn.disabled = false;
+  }
+});
 
 async function refreshDesk() {
   const dateParam = selectedDate || todayDate;
