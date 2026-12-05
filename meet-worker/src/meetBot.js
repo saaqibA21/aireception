@@ -125,6 +125,7 @@ async function runBotLifecycle(
 
   browser = await chromium.launch({
     headless: false, // Runs inside Xvfb :99 on Docker to reduce Meet bot blocks
+    ignoreDefaultArgs: ['--enable-automation'],
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
@@ -138,19 +139,37 @@ async function runBotLifecycle(
 
   context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
+    userAgent:
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+    locale: 'en-US',
     permissions: ['microphone', 'camera'],
     ...(storageState ? { storageState } : {}),
   });
 
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+  });
+
   const page = await context.newPage();
   await page.goto(meetingUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForTimeout(2500);
+  await page
+    .waitForSelector(
+      'input[aria-label="Your name"], input[placeholder*="name"], button:has-text("Ask to join"), button:has-text("Join now"), button:has-text("Continue without"), text=/You can.t join|Sign in/i',
+      { timeout: 12000 }
+    )
+    .catch(() => {});
+  await page.waitForTimeout(1000);
 
-  // Dismiss "Continue without microphone/camera" or consent prompts if shown
+  // Dismiss "Continue without camera" / "Got it" / consent prompts if shown
   await tryClickFirst(page, [
+    'button:has-text("Continue without camera")',
+    'button:has-text("Use microphone without camera")',
+    'button:has-text("Continue without microphone and camera")',
     'button:has-text("Got it")',
     'button:has-text("Dismiss")',
+    'button:has-text("Allow")',
   ]);
+  await page.waitForTimeout(800);
 
   // Turn off camera if on (saves bandwidth & CPU)
   try {
@@ -218,8 +237,15 @@ async function runBotLifecycle(
   );
 
   if (!clickedJoin) {
+    const visibleSnippet = await page
+      .evaluate(() => (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 260))
+      .catch(() => '');
+    const title = await page.title().catch(() => '');
     state.status = 'fatal';
-    state.statusMessage = 'Could not find "Ask to join" or "Join now" button on Google Meet.';
+    state.statusMessage = visibleSnippet
+      ? `Could not join Google Meet (${title}): "${visibleSnippet}"`
+      : 'Could not find "Ask to join" or "Join now" button on Google Meet.';
+    console.error(`[MeetBot ${state.botId}] Join failed:`, state.statusMessage);
     await cleanup('fatal', state.statusMessage);
     return;
   }
@@ -288,4 +314,15 @@ async function runBotLifecycle(
 
 export function getBot(botId) {
   return bots.get(botId) || null;
+}
+
+export function listBots() {
+  return Array.from(bots.values()).map((b) => ({
+    botId: b.botId,
+    meetingUrl: b.meetingUrl,
+    botName: b.botName,
+    status: b.status,
+    statusMessage: b.statusMessage,
+    createdAt: b.createdAt,
+  }));
 }

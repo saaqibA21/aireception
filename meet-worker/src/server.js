@@ -1,7 +1,11 @@
 import 'dotenv/config';
+import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import express from 'express';
-import { getBot, launchMeetBot } from './meetBot.js';
+import { getBot, launchMeetBot, listBots } from './meetBot.js';
+
+const execFileAsync = promisify(execFile);
 
 const PORT = Number(process.env.PORT || 10000);
 const app = express();
@@ -30,14 +34,29 @@ app.get('/', (_req, res) => {
   });
 });
 
-app.get('/health', (_req, res) => {
+app.get('/health', async (_req, res) => {
+  let pulseAudio = false;
+  if (process.platform === 'linux') {
+    try {
+      await execFileAsync('pactl', ['info'], { timeout: 2000 });
+      pulseAudio = true;
+    } catch {
+      pulseAudio = false;
+    }
+  }
+
   res.json({
     ok: true,
     service: 'kuraldesk-meet-worker',
     hasGeminiKey: Boolean(process.env.GEMINI_API_KEY?.trim()),
     hasGoogleAuth: Boolean(process.env.GOOGLE_STORAGE_STATE_B64?.trim()),
+    pulseAudio,
     platform: process.platform,
   });
+});
+
+app.get('/bots', requireWorkerAuth, (_req, res) => {
+  res.json({ ok: true, bots: listBots() });
 });
 
 app.post('/bots', requireWorkerAuth, async (req, res) => {

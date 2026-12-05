@@ -17,7 +17,7 @@ COPY package.json ./
 RUN npm install --omit=dev && npx playwright install --with-deps chromium
 
 COPY . .
-RUN chmod +x /app/entrypoint.sh
+RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
 
 ENV PORT=10000
 ENV DISPLAY=:99
