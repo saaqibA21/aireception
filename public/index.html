@@ -25,6 +25,7 @@
 
         <nav class="nav-links" aria-label="Main navigation">
           <a href="#live-demo">Try Live Demo</a>
+          <a href="/waiter.html">Hotel AI Waiter</a>
           <a href="#capabilities">Capabilities</a>
           <a href="#industries">Industries</a>
           <a href="#security">Safety</a>
@@ -110,6 +111,17 @@
               </p>
             </div>
             <div class="demo-controls-meta">
+              <div id="tablePill" class="control-pill hidden">
+                <label for="tableSelect">Table</label>
+                <select id="tableSelect" aria-label="Select Hotel Table">
+                  <option value="Table 1">Table 1</option>
+                  <option value="Table 2">Table 2</option>
+                  <option value="Table 3">Table 3</option>
+                  <option value="Table 4" selected>Table 4</option>
+                  <option value="Table 5">Table 5</option>
+                  <option value="Room 201">Room 201</option>
+                </select>
+              </div>
               <div class="control-pill">
                 <label for="voiceSelect">Voice</label>
                 <select id="voiceSelect" aria-label="AI Receptionist Voice"></select>
@@ -119,6 +131,32 @@
                 <select id="modelSelect" aria-label="Gemini Live Model"></select>
               </div>
             </div>
+          </div>
+
+          <div class="mode-bar">
+            <div class="mode-tabs" role="tablist" aria-label="Live AI Demo Persona">
+              <button
+                id="modeClinicBtn"
+                class="mode-tab active"
+                data-mode="clinic"
+                type="button"
+                role="tab"
+                aria-selected="true"
+              >
+                Clinic Receptionist (Meera)
+              </button>
+              <button
+                id="modeWaiterBtn"
+                class="mode-tab"
+                data-mode="waiter"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Hotel AI Waiter (Kavin)
+              </button>
+            </div>
+            <a href="/waiter.html" class="btn-link">Open Standalone Waiter Page &rarr;</a>
           </div>
 
           <div id="apiKeyBanner" class="banner hidden" role="alert">
@@ -132,8 +170,10 @@
             <div class="panel call-panel">
               <div class="panel-header">
                 <div>
-                  <h3>Live Web Call &mdash; Meera AI</h3>
-                  <p class="muted small">Protected via single-use ephemeral session tokens</p>
+                  <h3 id="callPanelTitle">Live Web Call &mdash; Meera AI</h3>
+                  <p id="callPanelSub" class="muted small">
+                    Protected via single-use ephemeral session tokens
+                  </p>
                 </div>
                 <div class="call-timer" id="callTimer">00:00</div>
               </div>
@@ -172,8 +212,8 @@
                   <div class="orb-ring ring-1"></div>
                   <div class="orb-ring ring-2"></div>
                   <div class="orb-core">
-                    <span class="orb-avatar">மீரா</span>
-                    <span class="orb-sub">Meera AI</span>
+                    <span id="orbAvatar" class="orb-avatar">மீரா</span>
+                    <span id="orbSub" class="orb-sub">Meera AI</span>
                   </div>
                 </div>
 
@@ -208,7 +248,7 @@
                 </div>
               </div>
 
-              <div class="quick-prompts">
+              <div id="quickPrompts" class="quick-prompts">
                 <span class="muted small">Try saying:</span>
                 <span class="sample-chip">"வணக்கம், எனக்கு நாளைக்கு dental appointment வேணும்"</span>
                 <span class="sample-chip">"Book Dr. Kavitha today at 4 PM"</span>
@@ -240,14 +280,16 @@
               </div>
             </div>
 
-            <!-- Right: Live Syncing Clinic Desk -->
+            <!-- Right: Live Syncing Clinic / Kitchen Desk -->
             <div class="panel desk-panel">
               <div class="panel-header">
                 <div>
-                  <h3>Live Clinic Reception Desk</h3>
-                  <p class="muted small">Watch appointments update automatically as you speak</p>
+                  <h3 id="deskPanelTitle">Live Clinic Reception Desk</h3>
+                  <p id="deskPanelSub" class="muted small">
+                    Watch appointments update automatically as you speak
+                  </p>
                 </div>
-                <div class="date-controls">
+                <div id="clinicDateControls" class="date-controls">
                   <button class="date-chip active" data-date-mode="today" type="button">
                     Today
                   </button>
@@ -256,18 +298,25 @@
                   </button>
                   <input id="datePicker" type="date" aria-label="Select clinic date" />
                 </div>
+                <div id="waiterDietControls" class="date-controls hidden">
+                  <button class="diet-chip active" data-diet="any" type="button">All</button>
+                  <button class="diet-chip" data-diet="veg" type="button">Veg</button>
+                  <button class="diet-chip" data-diet="non-veg" type="button">Non-Veg</button>
+                </div>
               </div>
 
               <div class="desk-section">
                 <div class="section-title-row">
-                  <h4>Booked Appointments (<span id="appointmentsCount">0</span>)</h4>
+                  <h4 id="deskTopTitle">
+                    Booked Appointments (<span id="appointmentsCount">0</span>)
+                  </h4>
                   <span class="live-dot-label"><span class="dot"></span> Live Sync</span>
                 </div>
                 <div id="appointmentsList" class="appointments-list"></div>
               </div>
 
               <div class="desk-section">
-                <h4>Doctors &amp; Open Time Slots</h4>
+                <h4 id="deskBottomTitle">Doctors &amp; Open Time Slots</h4>
                 <div id="doctorsGrid" class="doctors-grid"></div>
               </div>
             </div>

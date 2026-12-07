@@ -8,6 +8,7 @@ import WebSocket from 'ws';
 
 const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'clinic-http-test-'));
 const dbPath = path.join(tempDir, 'clinic-db.json');
+const hotelDbPath = path.join(tempDir, 'hotel-db.json');
 const demoDbPath = path.join(tempDir, 'demo-requests.json');
 
 let serverProc;
@@ -19,6 +20,7 @@ test.before(async () => {
       ...process.env,
       PORT: String(port),
       CLINIC_DB_PATH: dbPath,
+      HOTEL_DB_PATH: hotelDbPath,
       DEMO_DB_PATH: demoDbPath,
       GEMINI_API_KEY: '',
       MEET_WORKER_SECRET: 'test-worker-secret-123',
@@ -77,6 +79,29 @@ test('REST endpoints, security headers, and static assets respond properly', asy
   const meetBotHtmlRes = await fetch(`http://localhost:${port}/meet-bot.html`);
   assert.equal(meetBotHtmlRes.status, 200);
   assert.equal(meetBotHtmlRes.headers.get('x-frame-options'), null);
+
+  const waiterHtmlRes = await fetch(`http://localhost:${port}/waiter.html`);
+  assert.equal(waiterHtmlRes.status, 200);
+  const waiterHtml = await waiterHtmlRes.text();
+  assert.ok(waiterHtml.includes('Kavin'));
+
+  const menuRes = await fetch(`http://localhost:${port}/api/hotel/menu?diet=veg`);
+  assert.equal(menuRes.status, 200);
+  const menuData = await menuRes.json();
+  assert.ok(menuData.count >= 5);
+
+  const hotelToolRes = await fetch(`http://localhost:${port}/api/hotel/tool`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'recommend_dishes',
+      args: { diet: 'veg', spicePreference: 'mild' },
+    }),
+  });
+  assert.equal(hotelToolRes.status, 200);
+  const hotelToolData = await hotelToolRes.json();
+  assert.equal(hotelToolData.success, true);
+  assert.ok(hotelToolData.result.recommendations.length > 0);
 
   const docsRes = await fetch(`http://localhost:${port}/api/doctors`);
   const docsData = await docsRes.json();

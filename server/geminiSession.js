@@ -7,6 +7,8 @@ import {
 } from '@google/genai';
 import { DOCTORS, normalizeDate } from './clinicStore.js';
 import { CLINIC_TOOL_DECLARATIONS, executeClinicTool } from './clinicTools.js';
+import { MENU_ITEMS } from './hotelStore.js';
+import { HOTEL_TOOL_DECLARATIONS } from './hotelTools.js';
 
 export const DEFAULT_LIVE_MODEL = 'gemini-4-live';
 
@@ -80,7 +82,51 @@ Appointment Booking Rules:
 6. Never invent fake slots or pretend a booking succeeded without calling \`book_appointment\`.`;
 }
 
-export function getInitialGreetingPrompt(language = 'auto') {
+function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
+  const menuSummary = MENU_ITEMS.map(
+    (m) =>
+      `- ${m.name} (${m.category}, ${m.diet}, ${m.spiceLevel}${m.isChefSpecial ? ', Chef Special' : ''}) | Pairs with: ${m.pairings.join(', ')}`
+  ).join('\n');
+
+  const languageGuidance =
+    language === 'ta'
+      ? 'Primary language is Tamil. Greet and converse in warm, friendly spoken Tamil (using natural hotel words like order, special, spicy, table naturally).'
+      : language === 'ml'
+        ? 'Primary language is Malayalam. Greet and converse in warm, friendly spoken Malayalam.'
+        : language === 'en'
+          ? 'Primary language is English. Greet and converse in warm, welcoming Indian English.'
+          : 'Auto-detect language mode: Start by greeting warmly in natural conversational Tamil. Immediately switch to Tamil, English, or Malayalam depending on whichever language the guest speaks (and seamlessly handle mixed Tamil-English or Malayalam-English speech).';
+
+  return `You are Kavin, the friendly AI waiter at Anbu Chettinad Kitchen & Hotel.
+You are currently serving ${tableNumber}. Kitchen is open from 7:00 AM to 11:00 PM.
+
+Menu Highlights:
+${menuSummary}
+
+Language & Hospitality Style:
+- ${languageGuidance}
+- Keep every spoken response concise (1 to 3 short sentences), appetizing, warm, and natural for live table service.
+- Never use markdown formatting, bullet lists, or asterisks in your speech output.
+
+Dish Recommendation & Order Rules:
+1. When a guest asks what to eat, what's good, or mentions dietary/spice preferences (veg, non-veg, mild, spicy, light dinner, kids, allergies, or pairings), ALWAYS call \`recommend_dishes\` or \`get_menu\` first so your suggestions match the real kitchen menu.
+2. Give 2 to 3 appetizing recommendations with why they pair well (for example, Madurai Bun Parotta with Chicken Chettinad Masala, or Palappam with Veg Stew and Chilled Elaneer Payasam).
+3. Before calling \`place_order\`, confirm the exact dishes, quantities, and any spice/customization notes with the guest.
+4. Once confirmed, call \`place_order\` for ${tableNumber}, then clearly read back the Order ID (e.g. ORD-204), items, and estimated prep time in minutes.
+5. If the guest wants to add more items or cancel, use \`get_table_order\` and \`modify_or_cancel_order\`.`;
+}
+
+export function getInitialGreetingPrompt(language = 'auto', mode = 'clinic', tableNumber = 'Table 1') {
+  if (mode === 'waiter') {
+    if (language === 'ml') {
+      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in Malayalam as Kavin from Anbu Chettinad Kitchen & Hotel, mention a chef special, and ask what they would like to order or if they want recommendations.`;
+    }
+    if (language === 'en') {
+      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in English as Kavin from Anbu Chettinad Kitchen & Hotel and ask if they would like dish recommendations or to place an order.`;
+    }
+    return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in natural conversational Tamil right now as Kavin from Anbu Chettinad Hotel (அன்பு செட்டிநாடு ஹோட்டல்) and ask what they would like to eat or if they want chef special recommendations.`;
+  }
+
   if (language === 'ml') {
     return 'The caller just connected to the clinic web call. Greet them warmly in Malayalam right now as Meera from Kaveri Care Clinic and ask how you can help with an appointment.';
   }
@@ -91,24 +137,35 @@ export function getInitialGreetingPrompt(language = 'auto') {
 }
 
 export async function mintLiveEphemeralToken({
+  mode = 'clinic',
   language = 'auto',
   voice = process.env.GEMINI_VOICE_NAME || 'Kore',
   model = process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
   noisyMode = false,
+  tableNumber = 'Table 1',
 } = {}) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error('Voice demo service is not configured on the server.');
   }
 
+  const safeMode = mode === 'waiter' ? 'waiter' : 'clinic';
   const safeLanguage = ['auto', 'ta', 'en', 'ml'].includes(language) ? language : 'auto';
   const safeVoice = ALLOWED_VOICES.includes(voice) ? voice : 'Kore';
+  const safeTable = String(tableNumber || 'Table 1').trim().slice(0, 32) || 'Table 1';
   const requestedModel = model?.trim();
   const safeModel = ALLOWED_MODELS.includes(requestedModel)
     ? requestedModel
     : DEFAULT_LIVE_MODEL;
   const supportsMinimalThinking =
     safeModel.includes('gemini-4') || safeModel.includes('gemini-3.8');
+
+  const systemText =
+    safeMode === 'waiter'
+      ? buildWaiterSystemPrompt(safeLanguage, safeTable)
+      : buildSystemPrompt(safeLanguage);
+  const declarations =
+    safeMode === 'waiter' ? HOTEL_TOOL_DECLARATIONS : CLINIC_TOOL_DECLARATIONS;
 
   const maxSessionSeconds = Number(process.env.DEMO_MAX_SESSION_SECONDS || 300);
   const now = Date.now();
@@ -155,13 +212,13 @@ export async function mintLiveEphemeralToken({
             },
           },
           systemInstruction: {
-            parts: [{ text: buildSystemPrompt(safeLanguage) }],
+            parts: [{ text: systemText }],
           },
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           tools: [
             {
-              functionDeclarations: CLINIC_TOOL_DECLARATIONS,
+              functionDeclarations: declarations,
             },
           ],
         },
@@ -175,10 +232,11 @@ export async function mintLiveEphemeralToken({
 
   return {
     token: token.name,
+    mode: safeMode,
     model: safeModel,
     voice: safeVoice,
     language: safeLanguage,
-    greetingPrompt: getInitialGreetingPrompt(safeLanguage),
+    greetingPrompt: getInitialGreetingPrompt(safeLanguage, safeMode, safeTable),
     maxSessionSeconds,
     wsEndpoint:
       'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained',

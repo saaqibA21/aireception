@@ -12,6 +12,13 @@ import {
   normalizeDate,
 } from './clinicStore.js';
 import { CLINIC_TOOL_DECLARATIONS, executeClinicTool } from './clinicTools.js';
+import {
+  getAllOrders,
+  getMenu,
+  placeOrder,
+  updateOrderStatus,
+} from './hotelStore.js';
+import { HOTEL_TOOL_DECLARATIONS, executeHotelTool } from './hotelTools.js';
 import { createDemoRequest } from './demoStore.js';
 import {
   ALLOWED_MODELS,
@@ -35,6 +42,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 const ALLOWED_TOOL_NAMES = new Set(CLINIC_TOOL_DECLARATIONS.map((t) => t.name));
+const ALLOWED_HOTEL_TOOL_NAMES = new Set(HOTEL_TOOL_DECLARATIONS.map((t) => t.name));
 
 export function createApp() {
   const app = express();
@@ -116,12 +124,14 @@ export function createApp() {
     }
 
     try {
-      const { language, voice, model, noisyMode } = req.body || {};
+      const { mode, language, voice, model, noisyMode, tableNumber } = req.body || {};
       const sessionInfo = await mintLiveEphemeralToken({
+        mode,
         language,
         voice,
         model,
         noisyMode: Boolean(noisyMode),
+        tableNumber,
       });
       return res.json({ success: true, ...sessionInfo });
     } catch (err) {
@@ -145,6 +155,51 @@ export function createApp() {
       console.error('[ClinicTool] Error:', err?.message || err);
       return res.status(500).json({ success: false, error: 'Failed to run clinic tool.' });
     }
+  });
+
+  app.post('/api/hotel/tool', allowWorkerOrSameOrigin, apiWriteLimiter, async (req, res) => {
+    const { name, args } = req.body || {};
+    if (!name || !ALLOWED_HOTEL_TOOL_NAMES.has(name)) {
+      return res.status(400).json({ success: false, error: 'Invalid hotel waiter tool name.' });
+    }
+    try {
+      const result = await executeHotelTool(name, args && typeof args === 'object' ? args : {});
+      return res.json({ success: true, result });
+    } catch (err) {
+      console.error('[HotelTool] Error:', err?.message || err);
+      return res.status(500).json({ success: false, error: 'Failed to run hotel waiter tool.' });
+    }
+  });
+
+  app.get('/api/hotel/menu', async (req, res) => {
+    const category = req.query.category ? String(req.query.category) : undefined;
+    const diet = req.query.diet ? String(req.query.diet) : undefined;
+    res.json(await getMenu({ category, diet }));
+  });
+
+  app.get('/api/hotel/orders', async (req, res) => {
+    const tableNumber = req.query.table ? String(req.query.table) : undefined;
+    const orders = await getAllOrders({ tableNumber });
+    res.json({ orders });
+  });
+
+  app.post('/api/hotel/orders', requireSameOrigin, apiWriteLimiter, async (req, res) => {
+    const result = await placeOrder(req.body || {});
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+    return res.status(201).json(result);
+  });
+
+  app.patch('/api/hotel/orders/:id/status', requireSameOrigin, apiWriteLimiter, async (req, res) => {
+    const result = await updateOrderStatus({
+      orderId: req.params.id,
+      status: req.body?.status,
+    });
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+    return res.json(result);
   });
 
   app.post('/api/demo-requests', requireSameOrigin, demoLimiter, async (req, res) => {

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kavin AI Waiter — Anbu Chettinad Kitchen &amp; Hotel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="/waiter.html" class="brand">
+          <div class="brand-badge" aria-hidden="true">AC</div>
+          <div>
+            <span class="brand-name">Anbu Chettinad Kitchen &amp; Hotel</span>
+            <span class="brand-tag">அன்பு செட்டிநாடு ஹோட்டல் &middot; AI Table Waiter</span>
+          </div>
+        </a>
+
+        <div class="nav-actions">
+          <a href="/" class="btn btn-outline btn-sm">Back to Main Site</a>
+          <span id="apiStatusBadge" class="status-pill status-checking">Checking server...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="demo-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Single-Page Drop-In Demo</span>
+            <h2>Talk to Kavin &mdash; Your Multilingual AI Hotel Waiter</h2>
+            <p class="muted">
+              Ask for dish recommendations (veg, non-veg, mild, spicy, kids-friendly, pairings)
+              and place orders in <strong>Tamil</strong>, <strong>English</strong>, or
+              <strong>Malayalam</strong>.
+            </p>
+          </div>
+
+          <div class="demo-controls-meta">
+            <div class="control-pill">
+              <label for="tableSelect">Table</label>
+              <select id="tableSelect" aria-label="Select Table">
+                <option value="Table 1">Table 1</option>
+                <option value="Table 2">Table 2</option>
+                <option value="Table 3">Table 3</option>
+                <option value="Table 4" selected>Table 4</option>
+                <option value="Table 5">Table 5</option>
+                <option value="Room 201">Room 201</option>
+                <option value="Room 204">Room 204</option>
+              </select>
+            </div>
+            <div class="control-pill">
+              <label for="voiceSelect">Voice</label>
+              <select id="voiceSelect" aria-label="AI Waiter Voice"></select>
+            </div>
+            <div class="control-pill">
+              <label for="modelSelect">Engine</label>
+              <select id="modelSelect" aria-label="Gemini Live Model"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="apiKeyBanner" class="banner hidden" role="alert">
+          <strong>Server Notice:</strong> Voice ordering requires <code>GEMINI_API_KEY</code> in
+          server environment variables.
+        </div>
+
+        <div class="demo-grid">
+          <!-- Left: AI Waiter Call Console -->
+          <div class="panel call-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Order with Kavin (AI Waiter)</h3>
+                <p class="muted small">Recommends chef specials &amp; sends orders to the kitchen</p>
+              </div>
+              <div class="call-timer" id="callTimer">00:00</div>
+            </div>
+
+            <div class="lang-bar" role="group" aria-label="Preferred Language">
+              <button class="lang-btn active" data-lang="auto" type="button">
+                Auto (தமிழ் / EN / മലയാളം)
+              </button>
+              <button class="lang-btn" data-lang="ta" type="button">தமிழ் (Tamil)</button>
+              <button class="lang-btn" data-lang="en" type="button">English</button>
+              <button class="lang-btn" data-lang="ml" type="button">മലയാളം (Malayalam)</button>
+            </div>
+
+            <div class="shield-bar" role="group" aria-label="Dining Hall Voice Isolation">
+              <button
+                id="noiseShieldBtn"
+                class="shield-btn active"
+                type="button"
+                title="Reduces dining hall chatter &amp; background noise"
+              >
+                Crowd / TV Shield: ON
+              </button>
+              <button id="pttModeBtn" class="shield-btn" type="button">
+                Push-to-Talk: OFF
+              </button>
+              <span id="gateIndicator" class="gate-pill hidden">Voice Gate: Ready</span>
+            </div>
+
+            <div class="call-stage">
+              <div id="voiceOrb" class="voice-orb state-idle">
+                <div class="orb-ring ring-1"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-core">
+                  <span class="orb-avatar">கவின்</span>
+                  <span class="orb-sub">Kavin AI</span>
+                </div>
+              </div>
+
+              <div class="call-status-text" id="callStatusText">
+                Ready for your table. Click Talk to Waiter and ask for recommendations or order.
+              </div>
+
+              <div class="call-controls">
+                <button id="muteBtn" class="btn btn-secondary" type="button" disabled>
+                  <span id="muteIcon">Mic On</span>
+                </button>
+                <button id="pttHoldBtn" class="btn btn-ptt hidden" type="button" disabled>
+                  Hold to Speak (Space)
+                </button>
+                <button id="callBtn" class="btn btn-call" type="button">
+                  <span id="callBtnLabel">Talk to AI Waiter</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="quick-prompts">
+              <span class="muted small">Try saying:</span>
+              <span class="sample-chip">"வணக்கம், காரம் கம்மியா veg dinner என்ன நல்லா இருக்கும்?"</span>
+              <span class="sample-chip">"What pairs well with Madurai Bun Parotta?"</span>
+              <span class="sample-chip">"ടേബിൾ 4-ലേക്ക് 2 പാലാപ്പം ഓർഡർ ചെയ്യൂ"</span>
+            </div>
+
+            <div class="transcript-section">
+              <div class="transcript-header">
+                <h4>Live Conversation &amp; Kitchen Actions</h4>
+                <button id="clearLogBtn" class="btn-link" type="button">Clear</button>
+              </div>
+              <div id="transcriptLog" class="transcript-log">
+                <div class="empty-state">
+                  Start talking with Kavin to get personalized dish recommendations and place table
+                  orders.
+                </div>
+              </div>
+              <form id="textAssistForm" class="text-assist">
+                <input
+                  id="textAssistInput"
+                  type="text"
+                  placeholder="Optional: type spice preference, allergy, or order note..."
+                  disabled
+                />
+                <button id="textAssistBtn" type="submit" class="btn btn-secondary" disabled>
+                  Send
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Live Kitchen Orders & Menu -->
+          <div class="panel desk-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Live Kitchen &amp; Table Orders</h3>
+                <p class="muted small">Updates automatically as Kavin takes orders</p>
+              </div>
+              <div class="date-controls">
+                <button class="diet-chip active" data-diet="any" type="button">All</button>
+                <button class="diet-chip" data-diet="veg" type="button">Veg</button>
+                <button class="diet-chip" data-diet="non-veg" type="button">Non-Veg</button>
+              </div>
+            </div>
+
+            <div class="desk-section">
+              <div class="section-title-row">
+                <h4>Active Table Orders (<span id="ordersCount">0</span>)</h4>
+                <span class="live-dot-label"><span class="dot"></span> Kitchen Sync</span>
+              </div>
+              <div id="ordersList" class="appointments-list"></div>
+            </div>
+
+            <div class="desk-section">
+              <h4>Chef Specials &amp; Menu</h4>
+              <div id="menuGrid" class="doctors-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/waiter.js"></script>
+  </body>
+</html>

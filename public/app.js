@@ -34,10 +34,26 @@ const meetJoinBtn = document.getElementById('meetJoinBtn');
 const meetLeaveBtn = document.getElementById('meetLeaveBtn');
 const meetStatusPill = document.getElementById('meetStatusPill');
 const meetFeedback = document.getElementById('meetFeedback');
+const modeClinicBtn = document.getElementById('modeClinicBtn');
+const modeWaiterBtn = document.getElementById('modeWaiterBtn');
+const tablePill = document.getElementById('tablePill');
+const tableSelect = document.getElementById('tableSelect');
+const callPanelTitle = document.getElementById('callPanelTitle');
+const orbAvatar = document.getElementById('orbAvatar');
+const orbSub = document.getElementById('orbSub');
+const quickPrompts = document.getElementById('quickPrompts');
+const deskPanelTitle = document.getElementById('deskPanelTitle');
+const deskPanelSub = document.getElementById('deskPanelSub');
+const clinicDateControls = document.getElementById('clinicDateControls');
+const waiterDietControls = document.getElementById('waiterDietControls');
+const deskTopTitle = document.getElementById('deskTopTitle');
+const deskBottomTitle = document.getElementById('deskBottomTitle');
 
 let activeMeetBotId = null;
 let meetPollTimer = null;
 
+let selectedDemoMode = 'clinic';
+let selectedDiet = 'any';
 let selectedLanguage = 'auto';
 let noisyMode = true;
 let pushToTalk = false;
@@ -105,7 +121,13 @@ function appendTranscript(speaker, text) {
 
     const label = document.createElement('span');
     label.className = 'msg-speaker';
-    label.textContent = speaker === 'user' ? 'Caller (You)' : 'Meera (AI Receptionist)';
+    if (speaker === 'user') {
+      label.textContent =
+        selectedDemoMode === 'waiter' ? `Guest (${tableSelect.value})` : 'Caller (You)';
+    } else {
+      label.textContent =
+        selectedDemoMode === 'waiter' ? 'Kavin (AI Waiter)' : 'Meera (AI Receptionist)';
+    }
 
     const body = document.createElement('span');
     body.className = 'msg-body';
@@ -339,13 +361,14 @@ function endCall(statusMessage = 'Call ended. Click Start Live Demo Call to dial
 
 async function handleLiveToolCalls(functionCalls) {
   const functionResponses = [];
-  let mutatedBookings = false;
+  let mutatedDesk = false;
+  const endpoint = selectedDemoMode === 'waiter' ? '/api/hotel/tool' : '/api/clinic/tool';
 
   for (const fc of functionCalls) {
     const { id, name, args } = fc;
     let result;
     try {
-      const res = await fetch('/api/clinic/tool', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, args: args || {} }),
@@ -353,10 +376,16 @@ async function handleLiveToolCalls(functionCalls) {
       const data = await res.json();
       result = data.success ? data.result : { success: false, error: data.error };
       if (
-        ['book_appointment', 'cancel_appointment', 'reschedule_appointment'].includes(name) &&
+        [
+          'book_appointment',
+          'cancel_appointment',
+          'reschedule_appointment',
+          'place_order',
+          'modify_or_cancel_order',
+        ].includes(name) &&
         result?.success
       ) {
-        mutatedBookings = true;
+        mutatedDesk = true;
       }
     } catch (err) {
       result = { success: false, error: err?.message || 'Tool execution failed' };
@@ -374,7 +403,7 @@ async function handleLiveToolCalls(functionCalls) {
     ws.send(JSON.stringify({ toolResponse: { functionResponses } }));
   }
 
-  if (mutatedBookings) {
+  if (mutatedDesk) {
     refreshDesk();
   }
 }
@@ -400,6 +429,8 @@ async function startCall() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mode: selectedDemoMode,
+          tableNumber: tableSelect.value,
           language: selectedLanguage,
           voice: voiceSelect.value,
           model: modelSelect.value,
@@ -549,6 +580,24 @@ function formatToolSummary(name, args = {}, result = {}) {
   }
   if (name === 'list_doctors') {
     return 'Checked clinic doctor directory';
+  }
+  if (name === 'recommend_dishes') {
+    const names = (result.recommendations || []).map((r) => r.name).join(', ');
+    return names ? `Recommended: ${names}` : 'Checked dish recommendations';
+  }
+  if (name === 'get_menu') {
+    return `Browsed hotel menu (${result.count ?? 0} dishes)`;
+  }
+  if (name === 'place_order') {
+    return result.success
+      ? `Placed ${result.order.id} for ${result.order.tableNumber} (~${result.order.estimatedMinutes} min)`
+      : `Order failed: ${result.error}`;
+  }
+  if (name === 'modify_or_cancel_order') {
+    return result.success ? result.message : `Update failed: ${result.error}`;
+  }
+  if (name === 'get_table_order') {
+    return `Checked orders for ${args.tableNumber || args.orderId || 'table'}`;
   }
   return `Action: ${name}`;
 }
@@ -870,6 +919,18 @@ meetLeaveBtn.addEventListener('click', async () => {
 });
 
 async function refreshDesk() {
+  if (selectedDemoMode === 'waiter') {
+    const [ordersRes, menuRes] = await Promise.all([
+      fetch('/api/hotel/orders'),
+      fetch(`/api/hotel/menu?diet=${encodeURIComponent(selectedDiet)}`),
+    ]);
+    const { orders } = await ordersRes.json();
+    const { items } = await menuRes.json();
+    renderHotelOrders(orders);
+    renderHotelMenu(items);
+    return;
+  }
+
   const dateParam = selectedDate || todayDate;
   const [aptsRes, availRes, docsRes] = await Promise.all([
     fetch(`/api/appointments?date=${encodeURIComponent(dateParam)}`),
@@ -886,7 +947,8 @@ async function refreshDesk() {
 }
 
 function renderAppointments(appointments) {
-  appointmentsCount.textContent = String(appointments.length);
+  const countEl = document.getElementById('appointmentsCount');
+  if (countEl) countEl.textContent = String(appointments.length);
   appointmentsList.innerHTML = '';
 
   if (appointments.length === 0) {
@@ -995,6 +1057,180 @@ function renderDoctors(doctors, availList) {
     doctorsGrid.appendChild(card);
   }
 }
+
+function renderHotelOrders(orders) {
+  const countEl = document.getElementById('appointmentsCount');
+  if (countEl) countEl.textContent = String(orders.length);
+  appointmentsList.innerHTML = '';
+
+  if (orders.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No active table orders yet.';
+    appointmentsList.appendChild(empty);
+    return;
+  }
+
+  for (const ord of orders) {
+    const card = document.createElement('div');
+    card.className = `apt-card${ord.status === 'cancelled' ? ' cancelled' : ''}`;
+
+    const main = document.createElement('div');
+    const top = document.createElement('div');
+    top.className = 'apt-top';
+
+    const idBadge = document.createElement('span');
+    idBadge.className = 'apt-id';
+    idBadge.textContent = ord.id;
+
+    const tableEl = document.createElement('strong');
+    tableEl.textContent = `${ord.tableNumber}${ord.guestName ? ` (${ord.guestName})` : ''}`;
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className = `apt-status ${ord.status === 'cancelled' ? 'cancelled' : 'confirmed'}`;
+    statusBadge.textContent = ord.status;
+
+    top.append(idBadge, tableEl, statusBadge);
+
+    const meta = document.createElement('div');
+    meta.className = 'apt-meta';
+    const itemStr = (ord.items || [])
+      .map((i) => `${i.quantity}x ${i.dishName}${i.spiceNote ? ` (${i.spiceNote})` : ''}`)
+      .join(', ');
+    meta.textContent = `${itemStr} · ~${ord.estimatedMinutes} min`;
+
+    main.append(top, meta);
+    card.appendChild(main);
+
+    if (ord.status === 'preparing') {
+      const serveBtn = document.createElement('button');
+      serveBtn.className = 'btn-cancel-sm';
+      serveBtn.type = 'button';
+      serveBtn.textContent = 'Mark Served';
+      serveBtn.addEventListener('click', async () => {
+        await fetch(`/api/hotel/orders/${encodeURIComponent(ord.id)}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'served' }),
+        });
+        await refreshDesk();
+      });
+      card.appendChild(serveBtn);
+    }
+
+    appointmentsList.appendChild(card);
+  }
+}
+
+function renderHotelMenu(items) {
+  doctorsGrid.innerHTML = '';
+
+  for (const item of items) {
+    const card = document.createElement('div');
+    card.className = 'doc-card';
+
+    const name = document.createElement('div');
+    name.className = 'doc-name';
+    name.textContent = item.name;
+
+    const local = document.createElement('div');
+    local.className = 'doc-local';
+    local.textContent = `${item.nameTa} · ${item.category}`;
+
+    const tags = document.createElement('div');
+    tags.className = 'doc-tags';
+
+    const dietTag = document.createElement('span');
+    dietTag.className = `diet-badge ${item.diet}`;
+    dietTag.textContent = item.diet === 'veg' ? 'Veg' : 'Non-Veg';
+
+    const spiceTag = document.createElement('span');
+    spiceTag.className = 'doc-tag';
+    spiceTag.textContent = item.spiceLevel;
+
+    tags.append(dietTag, spiceTag);
+    if (item.isChefSpecial) {
+      const sp = document.createElement('span');
+      sp.className = 'doc-tag chef-tag';
+      sp.textContent = 'Chef Special';
+      tags.appendChild(sp);
+    }
+
+    const desc = document.createElement('div');
+    desc.className = 'apt-meta';
+    desc.textContent = item.description;
+
+    card.append(name, local, tags, desc);
+    doctorsGrid.appendChild(card);
+  }
+}
+
+function setDemoMode(mode) {
+  if (inCall) {
+    endCall('Switched demo persona.');
+  }
+  selectedDemoMode = mode === 'waiter' ? 'waiter' : 'clinic';
+
+  modeClinicBtn.classList.toggle('active', selectedDemoMode === 'clinic');
+  modeClinicBtn.setAttribute('aria-selected', String(selectedDemoMode === 'clinic'));
+  modeWaiterBtn.classList.toggle('active', selectedDemoMode === 'waiter');
+  modeWaiterBtn.setAttribute('aria-selected', String(selectedDemoMode === 'waiter'));
+
+  const isWaiter = selectedDemoMode === 'waiter';
+  tablePill.classList.toggle('hidden', !isWaiter);
+  clinicDateControls.classList.toggle('hidden', isWaiter);
+  waiterDietControls.classList.toggle('hidden', !isWaiter);
+
+  callPanelTitle.textContent = isWaiter
+    ? 'Live Web Call — Kavin AI (Hotel Waiter)'
+    : 'Live Web Call — Meera AI';
+  orbAvatar.textContent = isWaiter ? 'கவின்' : 'மீரா';
+  orbSub.textContent = isWaiter ? 'Kavin AI' : 'Meera AI';
+  setOrbState(
+    'idle',
+    isWaiter
+      ? 'Ready for your table. Click Start Live Demo Call to ask for dish recommendations or order.'
+      : 'Ready to connect. Click Start Live Demo Call and speak naturally.'
+  );
+
+  quickPrompts.innerHTML = isWaiter
+    ? `<span class="muted small">Try saying:</span>
+       <span class="sample-chip">"வணக்கம், காரம் கம்மியா veg dinner என்ன நல்லா இருக்கும்?"</span>
+       <span class="sample-chip">"What pairs well with Madurai Bun Parotta?"</span>
+       <span class="sample-chip">"ടേബിൾ 4-ലേക്ക് 2 പാലാപ്പം ഓർഡർ ചെയ്യൂ"</span>`
+    : `<span class="muted small">Try saying:</span>
+       <span class="sample-chip">"வணக்கம், எனக்கு நாளைக்கு dental appointment வேணும்"</span>
+       <span class="sample-chip">"Book Dr. Kavitha today at 4 PM"</span>
+       <span class="sample-chip">"നാളെ ഡോ. മീനാക്ഷിയുടെ appointment കിട്ടുമോ?"</span>`;
+
+  deskPanelTitle.textContent = isWaiter
+    ? 'Live Kitchen & Table Orders'
+    : 'Live Clinic Reception Desk';
+  deskPanelSub.textContent = isWaiter
+    ? 'Watch orders update automatically as Kavin takes them'
+    : 'Watch appointments update automatically as you speak';
+
+  deskTopTitle.innerHTML = isWaiter
+    ? 'Active Table Orders (<span id="appointmentsCount">0</span>)'
+    : 'Booked Appointments (<span id="appointmentsCount">0</span>)';
+  deskBottomTitle.textContent = isWaiter
+    ? 'Chef Specials & Hotel Menu'
+    : 'Doctors & Open Time Slots';
+
+  refreshDesk();
+}
+
+modeClinicBtn.addEventListener('click', () => setDemoMode('clinic'));
+modeWaiterBtn.addEventListener('click', () => setDemoMode('waiter'));
+
+document.querySelectorAll('.diet-chip').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diet-chip').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedDiet = btn.dataset.diet;
+    refreshDesk();
+  });
+});
 
 document.querySelectorAll('.date-chip').forEach((btn) => {
   btn.addEventListener('click', () => {
