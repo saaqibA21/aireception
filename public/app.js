@@ -35,6 +35,7 @@ const meetLeaveBtn = document.getElementById('meetLeaveBtn');
 const meetStatusPill = document.getElementById('meetStatusPill');
 const meetFeedback = document.getElementById('meetFeedback');
 const modeClinicBtn = document.getElementById('modeClinicBtn');
+const modeHotelRecBtn = document.getElementById('modeHotelRecBtn');
 const modeWaiterBtn = document.getElementById('modeWaiterBtn');
 const tablePill = document.getElementById('tablePill');
 const tableSelect = document.getElementById('tableSelect');
@@ -123,10 +124,18 @@ function appendTranscript(speaker, text) {
     label.className = 'msg-speaker';
     if (speaker === 'user') {
       label.textContent =
-        selectedDemoMode === 'waiter' ? `Guest (${tableSelect.value})` : 'Caller (You)';
+        selectedDemoMode === 'waiter'
+          ? `Guest (${tableSelect.value})`
+          : selectedDemoMode === 'hotel-receptionist'
+            ? 'Guest (You)'
+            : 'Caller (You)';
     } else {
       label.textContent =
-        selectedDemoMode === 'waiter' ? 'Kavin (AI Waiter)' : 'Meera (AI Receptionist)';
+        selectedDemoMode === 'waiter'
+          ? 'Kavin (AI Waiter)'
+          : selectedDemoMode === 'hotel-receptionist'
+            ? 'Priya (Hotel Reception)'
+            : 'Meera (AI Receptionist)';
     }
 
     const body = document.createElement('span');
@@ -362,7 +371,12 @@ function endCall(statusMessage = 'Call ended. Click Start Live Demo Call to dial
 async function handleLiveToolCalls(functionCalls) {
   const functionResponses = [];
   let mutatedDesk = false;
-  const endpoint = selectedDemoMode === 'waiter' ? '/api/hotel/tool' : '/api/clinic/tool';
+  const endpoint =
+    selectedDemoMode === 'waiter'
+      ? '/api/hotel/tool'
+      : selectedDemoMode === 'hotel-receptionist'
+        ? '/api/hotel-reception/tool'
+        : '/api/clinic/tool';
 
   for (const fc of functionCalls) {
     const { id, name, args } = fc;
@@ -382,6 +396,9 @@ async function handleLiveToolCalls(functionCalls) {
           'reschedule_appointment',
           'place_order',
           'modify_or_cancel_order',
+          'book_hotel_room',
+          'modify_or_cancel_reservation',
+          'request_guest_service',
         ].includes(name) &&
         result?.success
       ) {
@@ -598,6 +615,26 @@ function formatToolSummary(name, args = {}, result = {}) {
   }
   if (name === 'get_table_order') {
     return `Checked orders for ${args.tableNumber || args.orderId || 'table'}`;
+  }
+  if (name === 'list_room_types') {
+    return 'Checked hotel room categories';
+  }
+  if (name === 'check_room_availability') {
+    return `Checked rooms for ${result.checkInDate || args.checkInDate || 'today'} to ${result.checkOutDate || args.checkOutDate || 'tomorrow'}`;
+  }
+  if (name === 'book_hotel_room') {
+    return result.success
+      ? `Confirmed ${result.reservation.id} — ${result.reservation.roomTypeName} (Room ${result.reservation.roomNumber})`
+      : `Booking failed: ${result.error}`;
+  }
+  if (name === 'modify_or_cancel_reservation') {
+    return result.success ? result.message : `Update failed: ${result.error}`;
+  }
+  if (name === 'find_reservations') {
+    return `Looked up reservations (${result.count ?? 0} found)`;
+  }
+  if (name === 'request_guest_service') {
+    return result.success ? result.message : `Request failed: ${result.error}`;
   }
   return `Action: ${name}`;
 }
@@ -931,6 +968,19 @@ async function refreshDesk() {
     return;
   }
 
+  if (selectedDemoMode === 'hotel-receptionist') {
+    const checkIn = selectedDate || todayDate;
+    const [resData, availData] = await Promise.all([
+      fetch('/api/hotel-reception/reservations').then((r) => r.json()),
+      fetch(`/api/hotel-reception/availability?checkIn=${encodeURIComponent(checkIn)}`).then(
+        (r) => r.json()
+      ),
+    ]);
+    renderHotelReservations(resData.reservations || []);
+    renderHotelRooms(availData.rooms || []);
+    return;
+  }
+
   const dateParam = selectedDate || todayDate;
   const [aptsRes, availRes, docsRes] = await Promise.all([
     fetch(`/api/appointments?date=${encodeURIComponent(dateParam)}`),
@@ -1165,32 +1215,153 @@ function renderHotelMenu(items) {
   }
 }
 
+function renderHotelReservations(reservations) {
+  const countEl = document.getElementById('appointmentsCount');
+  if (countEl) countEl.textContent = String(reservations.length);
+  appointmentsList.innerHTML = '';
+
+  if (reservations.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No hotel reservations recorded yet.';
+    appointmentsList.appendChild(empty);
+    return;
+  }
+
+  for (const resItem of reservations) {
+    const card = document.createElement('div');
+    card.className = `apt-card${resItem.status === 'cancelled' ? ' cancelled' : ''}`;
+
+    const main = document.createElement('div');
+    const top = document.createElement('div');
+    top.className = 'apt-top';
+
+    const idBadge = document.createElement('span');
+    idBadge.className = 'apt-id';
+    idBadge.textContent = resItem.id;
+
+    const guestEl = document.createElement('strong');
+    guestEl.textContent = `${resItem.guestName} · Room ${resItem.roomNumber}`;
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className = `apt-status ${resItem.status}`;
+    statusBadge.textContent = resItem.status;
+
+    top.append(idBadge, guestEl, statusBadge);
+
+    const meta = document.createElement('div');
+    meta.className = 'apt-meta';
+    meta.textContent = `${resItem.roomTypeName} · ${resItem.checkInDate} → ${resItem.checkOutDate} · ${resItem.guests} guests${resItem.specialRequests ? ` · ${resItem.specialRequests}` : ''}`;
+
+    main.append(top, meta);
+    card.appendChild(main);
+
+    if (resItem.status === 'confirmed') {
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'btn-cancel-sm';
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.addEventListener('click', async () => {
+        await fetch(`/api/hotel-reception/reservations/${encodeURIComponent(resItem.id)}`, {
+          method: 'DELETE',
+        });
+        await refreshDesk();
+      });
+      card.appendChild(cancelBtn);
+    }
+
+    appointmentsList.appendChild(card);
+  }
+}
+
+function renderHotelRooms(rooms) {
+  doctorsGrid.innerHTML = '';
+
+  for (const r of rooms) {
+    const card = document.createElement('div');
+    card.className = 'doc-card';
+
+    const name = document.createElement('div');
+    name.className = 'doc-name';
+    name.textContent = r.roomTypeName;
+
+    const local = document.createElement('div');
+    local.className = 'doc-local';
+    local.textContent = `${r.nameTa} · ${r.bedType} · Max ${r.maxGuests} guests`;
+
+    const tags = document.createElement('div');
+    tags.className = 'doc-tags';
+    const openBadge = document.createElement('span');
+    openBadge.className = `diet-badge ${r.availableCount > 0 ? 'veg' : 'non-veg'}`;
+    openBadge.textContent = r.availableCount > 0 ? `${r.availableCount} Open` : 'Sold Out';
+    const viewTag = document.createElement('span');
+    viewTag.className = 'doc-tag';
+    viewTag.textContent = r.view;
+    tags.append(openBadge, viewTag);
+
+    const slots = document.createElement('div');
+    slots.className = 'slot-list';
+    if (r.availableRoomNumbers.length === 0) {
+      const none = document.createElement('span');
+      none.className = 'muted small';
+      none.textContent = 'No rooms free on this date';
+      slots.appendChild(none);
+    } else {
+      for (const num of r.availableRoomNumbers) {
+        const pill = document.createElement('span');
+        pill.className = 'slot-pill';
+        pill.textContent = `Room ${num}`;
+        slots.appendChild(pill);
+      }
+    }
+
+    card.append(name, local, tags, slots);
+    doctorsGrid.appendChild(card);
+  }
+}
+
 function setDemoMode(mode) {
   if (inCall) {
     endCall('Switched demo persona.');
   }
-  selectedDemoMode = mode === 'waiter' ? 'waiter' : 'clinic';
+  selectedDemoMode =
+    mode === 'waiter'
+      ? 'waiter'
+      : mode === 'hotel-receptionist'
+        ? 'hotel-receptionist'
+        : 'clinic';
 
   modeClinicBtn.classList.toggle('active', selectedDemoMode === 'clinic');
   modeClinicBtn.setAttribute('aria-selected', String(selectedDemoMode === 'clinic'));
+  modeHotelRecBtn.classList.toggle('active', selectedDemoMode === 'hotel-receptionist');
+  modeHotelRecBtn.setAttribute(
+    'aria-selected',
+    String(selectedDemoMode === 'hotel-receptionist')
+  );
   modeWaiterBtn.classList.toggle('active', selectedDemoMode === 'waiter');
   modeWaiterBtn.setAttribute('aria-selected', String(selectedDemoMode === 'waiter'));
 
   const isWaiter = selectedDemoMode === 'waiter';
+  const isHotelRec = selectedDemoMode === 'hotel-receptionist';
+
   tablePill.classList.toggle('hidden', !isWaiter);
   clinicDateControls.classList.toggle('hidden', isWaiter);
   waiterDietControls.classList.toggle('hidden', !isWaiter);
 
   callPanelTitle.textContent = isWaiter
     ? 'Live Web Call — Kavin AI (Hotel Waiter)'
-    : 'Live Web Call — Meera AI';
-  orbAvatar.textContent = isWaiter ? 'கவின்' : 'மீரா';
-  orbSub.textContent = isWaiter ? 'Kavin AI' : 'Meera AI';
+    : isHotelRec
+      ? 'Live Web Call — Priya AI (Hotel Receptionist)'
+      : 'Live Web Call — Meera AI';
+  orbAvatar.textContent = isWaiter ? 'கவின்' : isHotelRec ? 'பிரியா' : 'மீரா';
+  orbSub.textContent = isWaiter ? 'Kavin AI' : isHotelRec ? 'Priya AI' : 'Meera AI';
   setOrbState(
     'idle',
     isWaiter
       ? 'Ready for your table. Click Start Live Demo Call to ask for dish recommendations or order.'
-      : 'Ready to connect. Click Start Live Demo Call and speak naturally.'
+      : isHotelRec
+        ? 'Front Desk ready. Click Start Live Demo Call to book a room or request guest services.'
+        : 'Ready to connect. Click Start Live Demo Call and speak naturally.'
   );
 
   quickPrompts.innerHTML = isWaiter
@@ -1198,29 +1369,43 @@ function setDemoMode(mode) {
        <span class="sample-chip">"வணக்கம், காரம் கம்மியா veg dinner என்ன நல்லா இருக்கும்?"</span>
        <span class="sample-chip">"What pairs well with Madurai Bun Parotta?"</span>
        <span class="sample-chip">"ടേബിൾ 4-ലേക്ക് 2 പാലാപ്പം ഓർഡർ ചെയ്യൂ"</span>`
-    : `<span class="muted small">Try saying:</span>
-       <span class="sample-chip">"வணக்கம், எனக்கு நாளைக்கு dental appointment வேணும்"</span>
-       <span class="sample-chip">"Book Dr. Kavitha today at 4 PM"</span>
-       <span class="sample-chip">"നാളെ ഡോ. മീനാക്ഷിയുടെ appointment കിട്ടുമോ?"</span>`;
+    : isHotelRec
+      ? `<span class="muted small">Try saying:</span>
+         <span class="sample-chip">"வணக்கம், நாளைக்கு 2 பேருக்கு AC room இருக்கா?"</span>
+         <span class="sample-chip">"Book a Family Suite for 4 guests starting tomorrow"</span>
+         <span class="sample-chip">"റൂം 101-ലേക്ക് airport pickup വേണം"</span>`
+      : `<span class="muted small">Try saying:</span>
+         <span class="sample-chip">"வணக்கம், எனக்கு நாளைக்கு dental appointment வேணும்"</span>
+         <span class="sample-chip">"Book Dr. Kavitha today at 4 PM"</span>
+         <span class="sample-chip">"നാളെ ഡോ. മീനാക്ഷിയുടെ appointment കിട്ടുമോ?"</span>`;
 
   deskPanelTitle.textContent = isWaiter
     ? 'Live Kitchen & Table Orders'
-    : 'Live Clinic Reception Desk';
+    : isHotelRec
+      ? 'Live Hotel Front Desk'
+      : 'Live Clinic Reception Desk';
   deskPanelSub.textContent = isWaiter
     ? 'Watch orders update automatically as Kavin takes them'
-    : 'Watch appointments update automatically as you speak';
+    : isHotelRec
+      ? 'Watch room reservations & availability update live'
+      : 'Watch appointments update automatically as you speak';
 
   deskTopTitle.innerHTML = isWaiter
     ? 'Active Table Orders (<span id="appointmentsCount">0</span>)'
-    : 'Booked Appointments (<span id="appointmentsCount">0</span>)';
+    : isHotelRec
+      ? 'Room Reservations (<span id="appointmentsCount">0</span>)'
+      : 'Booked Appointments (<span id="appointmentsCount">0</span>)';
   deskBottomTitle.textContent = isWaiter
     ? 'Chef Specials & Hotel Menu'
-    : 'Doctors & Open Time Slots';
+    : isHotelRec
+      ? 'Room Categories & Open Rooms'
+      : 'Doctors & Open Time Slots';
 
   refreshDesk();
 }
 
 modeClinicBtn.addEventListener('click', () => setDemoMode('clinic'));
+modeHotelRecBtn.addEventListener('click', () => setDemoMode('hotel-receptionist'));
 modeWaiterBtn.addEventListener('click', () => setDemoMode('waiter'));
 
 document.querySelectorAll('.diet-chip').forEach((btn) => {

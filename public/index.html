@@ -25,9 +25,9 @@
 
         <nav class="nav-links" aria-label="Main navigation">
           <a href="#live-demo">Try Live Demo</a>
-          <a href="/waiter.html">Hotel AI Waiter</a>
+          <a href="/hotel-receptionist.html">Hotel Receptionist</a>
+          <a href="/waiter.html">Hotel Waiter</a>
           <a href="#capabilities">Capabilities</a>
-          <a href="#industries">Industries</a>
           <a href="#security">Safety</a>
         </nav>
 
@@ -146,6 +146,16 @@
                 Clinic Receptionist (Meera)
               </button>
               <button
+                id="modeHotelRecBtn"
+                class="mode-tab"
+                data-mode="hotel-receptionist"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Hotel Receptionist (Priya)
+              </button>
+              <button
                 id="modeWaiterBtn"
                 class="mode-tab"
                 data-mode="waiter"
@@ -156,7 +166,11 @@
                 Hotel AI Waiter (Kavin)
               </button>
             </div>
-            <a href="/waiter.html" class="btn-link">Open Standalone Waiter Page &rarr;</a>
+            <div class="demo-links">
+              <a href="/hotel-receptionist.html" class="btn-link">Hotel Reception Page &rarr;</a>
+              &middot;
+              <a href="/waiter.html" class="btn-link">Waiter Page &rarr;</a>
+            </div>
           </div>
 
           <div id="apiKeyBanner" class="banner hidden" role="alert">

@@ -19,6 +19,18 @@ import {
   updateOrderStatus,
 } from './hotelStore.js';
 import { HOTEL_TOOL_DECLARATIONS, executeHotelTool } from './hotelTools.js';
+import {
+  bookHotelRoom,
+  checkRoomAvailability,
+  getAllGuestServices,
+  getAllReservations,
+  listRoomTypes,
+  modifyOrCancelReservation,
+} from './hotelReceptionStore.js';
+import {
+  HOTEL_RECEPTION_TOOL_DECLARATIONS,
+  executeHotelReceptionTool,
+} from './hotelReceptionTools.js';
 import { createDemoRequest } from './demoStore.js';
 import {
   ALLOWED_MODELS,
@@ -43,6 +55,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 const ALLOWED_TOOL_NAMES = new Set(CLINIC_TOOL_DECLARATIONS.map((t) => t.name));
 const ALLOWED_HOTEL_TOOL_NAMES = new Set(HOTEL_TOOL_DECLARATIONS.map((t) => t.name));
+const ALLOWED_HOTEL_RECEPTION_TOOL_NAMES = new Set(
+  HOTEL_RECEPTION_TOOL_DECLARATIONS.map((t) => t.name)
+);
 
 export function createApp() {
   const app = express();
@@ -200,6 +215,81 @@ export function createApp() {
       return res.status(400).json(result);
     }
     return res.json(result);
+  });
+
+  app.post(
+    '/api/hotel-reception/tool',
+    allowWorkerOrSameOrigin,
+    apiWriteLimiter,
+    async (req, res) => {
+      const { name, args } = req.body || {};
+      if (!name || !ALLOWED_HOTEL_RECEPTION_TOOL_NAMES.has(name)) {
+        return res
+          .status(400)
+          .json({ success: false, error: 'Invalid hotel receptionist tool name.' });
+      }
+      try {
+        const result = await executeHotelReceptionTool(
+          name,
+          args && typeof args === 'object' ? args : {}
+        );
+        return res.json({ success: true, result });
+      } catch (err) {
+        console.error('[HotelReceptionTool] Error:', err?.message || err);
+        return res
+          .status(500)
+          .json({ success: false, error: 'Failed to run hotel receptionist tool.' });
+      }
+    }
+  );
+
+  app.get('/api/hotel-reception/rooms', async (_req, res) => {
+    res.json(await listRoomTypes());
+  });
+
+  app.get('/api/hotel-reception/availability', async (req, res) => {
+    const checkInDate = req.query.checkIn ? String(req.query.checkIn) : 'today';
+    const checkOutDate = req.query.checkOut ? String(req.query.checkOut) : undefined;
+    const roomQuery = req.query.room ? String(req.query.room) : undefined;
+    const guests = req.query.guests ? Number(req.query.guests) : 1;
+    res.json(await checkRoomAvailability({ roomQuery, checkInDate, checkOutDate, guests }));
+  });
+
+  app.get('/api/hotel-reception/reservations', async (_req, res) => {
+    res.json({ reservations: await getAllReservations() });
+  });
+
+  app.post(
+    '/api/hotel-reception/reservations',
+    requireSameOrigin,
+    apiWriteLimiter,
+    async (req, res) => {
+      const result = await bookHotelRoom(req.body || {});
+      if (!result.success) {
+        return res.status(400).json(result);
+      }
+      return res.status(201).json(result);
+    }
+  );
+
+  app.delete(
+    '/api/hotel-reception/reservations/:id',
+    requireSameOrigin,
+    apiWriteLimiter,
+    async (req, res) => {
+      const result = await modifyOrCancelReservation({
+        reservationId: req.params.id,
+        action: 'cancel',
+      });
+      if (!result.success) {
+        return res.status(404).json(result);
+      }
+      return res.json(result);
+    }
+  );
+
+  app.get('/api/hotel-reception/services', async (_req, res) => {
+    res.json({ services: await getAllGuestServices() });
   });
 
   app.post('/api/demo-requests', requireSameOrigin, demoLimiter, async (req, res) => {
