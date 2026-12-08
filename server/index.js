@@ -1,7 +1,11 @@
 import http from 'node:http';
 import { WebSocketServer } from 'ws';
 import { createApp } from './app.js';
-import { createGeminiVoiceBridge } from './geminiSession.js';
+import {
+  createGeminiVoiceBridge,
+  DEFAULT_LIVE_MODEL,
+  DEFAULT_LIVE_VOICE,
+} from './geminiSession.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const app = createApp();
@@ -40,8 +44,8 @@ wss.on('connection', (ws) => {
         bridge = await createGeminiVoiceBridge({
           ws,
           language: msg.language || 'auto',
-          voice: msg.voice || process.env.GEMINI_VOICE_NAME || 'Kore',
-          model: msg.model || process.env.GEMINI_LIVE_MODEL,
+          voice: DEFAULT_LIVE_VOICE,
+          model: DEFAULT_LIVE_MODEL,
           onBookingsUpdated: broadcastBookingsUpdate,
         });
       } catch (err) {

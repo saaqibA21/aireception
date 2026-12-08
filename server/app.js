@@ -36,6 +36,7 @@ import {
   ALLOWED_MODELS,
   ALLOWED_VOICES,
   DEFAULT_LIVE_MODEL,
+  DEFAULT_LIVE_VOICE,
   mintLiveEphemeralToken,
 } from './geminiSession.js';
 import {
@@ -119,8 +120,8 @@ export function createApp() {
       meetProvider,
       hasRecallKey: Boolean(process.env.RECALL_API_KEY?.trim()),
       requiresMeetPasscode: Boolean(process.env.MEET_ADMIN_KEY?.trim()),
-      defaultModel: process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
-      defaultVoice: process.env.GEMINI_VOICE_NAME || 'Kore',
+      defaultModel: DEFAULT_LIVE_MODEL,
+      defaultVoice: DEFAULT_LIVE_VOICE,
       allowedModels: ALLOWED_MODELS,
       allowedVoices: ALLOWED_VOICES,
       today: normalizeDate('today'),
@@ -139,12 +140,12 @@ export function createApp() {
     }
 
     try {
-      const { mode, language, voice, model, noisyMode, tableNumber } = req.body || {};
+      const { mode, language, noisyMode, tableNumber } = req.body || {};
       const sessionInfo = await mintLiveEphemeralToken({
         mode,
         language,
-        voice,
-        model,
+        voice: DEFAULT_LIVE_VOICE,
+        model: DEFAULT_LIVE_MODEL,
         noisyMode: Boolean(noisyMode),
         tableNumber,
       });

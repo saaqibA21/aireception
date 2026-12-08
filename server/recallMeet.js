@@ -57,7 +57,12 @@ function getSigningSecret() {
   );
 }
 
-export function createMeetLaunchToken({ language = 'auto', voice = 'Kore', model, botName }) {
+export function createMeetLaunchToken({
+  language = 'auto',
+  voice = 'Zephyr',
+  model = 'gemini-4-live',
+  botName,
+}) {
   const payload = {
     language,
     voice,
@@ -128,8 +133,8 @@ export async function dispatchMeetBot({
   meetingUrl,
   botName = 'Meera AI Receptionist',
   language = 'auto',
-  voice = process.env.GEMINI_VOICE_NAME || 'Kore',
-  model = process.env.GEMINI_LIVE_MODEL,
+  voice = 'Zephyr',
+  model = 'gemini-4-live',
   publicOrigin,
 }) {
   const provider = getMeetProvider();

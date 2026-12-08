@@ -13,24 +13,11 @@ import { ROOM_TYPES } from './hotelReceptionStore.js';
 import { HOTEL_RECEPTION_TOOL_DECLARATIONS } from './hotelReceptionTools.js';
 
 export const DEFAULT_LIVE_MODEL = 'gemini-4-live';
+export const DEFAULT_LIVE_VOICE = 'Zephyr';
 
-export const ALLOWED_MODELS = [
-  'gemini-4-live',
-  'gemini-3.8-live',
-  'gemini-3.1-flash-live-preview',
-  'gemini-2.5-flash-native-audio-preview-12-2025',
-];
+export const ALLOWED_MODELS = [DEFAULT_LIVE_MODEL];
 
-export const ALLOWED_VOICES = [
-  'Kore',
-  'Aoede',
-  'Puck',
-  'Charon',
-  'Fenrir',
-  'Leda',
-  'Orus',
-  'Zephyr',
-];
+export const ALLOWED_VOICES = [DEFAULT_LIVE_VOICE];
 
 function buildSystemPrompt(language = 'auto') {
   const today = normalizeDate('today');
@@ -193,8 +180,6 @@ export function getInitialGreetingPrompt(language = 'auto', mode = 'clinic', tab
 export async function mintLiveEphemeralToken({
   mode = 'clinic',
   language = 'auto',
-  voice = process.env.GEMINI_VOICE_NAME || 'Kore',
-  model = process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
   noisyMode = false,
   tableNumber = 'Table 1',
 } = {}) {
@@ -210,12 +195,9 @@ export async function mintLiveEphemeralToken({
         ? 'hotel-receptionist'
         : 'clinic';
   const safeLanguage = ['auto', 'ta', 'en', 'ml'].includes(language) ? language : 'auto';
-  const safeVoice = ALLOWED_VOICES.includes(voice) ? voice : 'Kore';
+  const safeVoice = DEFAULT_LIVE_VOICE;
   const safeTable = String(tableNumber || 'Table 1').trim().slice(0, 32) || 'Table 1';
-  const requestedModel = model?.trim();
-  const safeModel = ALLOWED_MODELS.includes(requestedModel)
-    ? requestedModel
-    : DEFAULT_LIVE_MODEL;
+  const safeModel = DEFAULT_LIVE_MODEL;
   const supportsMinimalThinking =
     safeModel.includes('gemini-4') || safeModel.includes('gemini-3.8');
 
@@ -311,8 +293,6 @@ export async function mintLiveEphemeralToken({
 export async function createGeminiVoiceBridge({
   ws,
   language = 'auto',
-  voice = process.env.GEMINI_VOICE_NAME || 'Kore',
-  model = process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
   onBookingsUpdated,
 }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -322,8 +302,8 @@ export async function createGeminiVoiceBridge({
     );
   }
 
-  const safeVoice = ALLOWED_VOICES.includes(voice) ? voice : 'Kore';
-  const safeModel = model?.trim() || DEFAULT_LIVE_MODEL;
+  const safeVoice = DEFAULT_LIVE_VOICE;
+  const safeModel = DEFAULT_LIVE_MODEL;
   const supportsMinimalThinking =
     safeModel.includes('gemini-4') || safeModel.includes('gemini-3.8');
 

@@ -393,8 +393,8 @@ async function startCall() {
           mode: 'waiter',
           tableNumber: tableSelect.value,
           language: selectedLanguage,
-          voice: voiceSelect.value,
-          model: modelSelect.value,
+          voice: voiceSelect?.value || serverHealth?.defaultVoice || 'Zephyr',
+          model: modelSelect?.value || serverHealth?.defaultModel || 'gemini-4-live',
           noisyMode,
         }),
       }),
@@ -625,22 +625,26 @@ async function loadConfig() {
   serverHealth = await res.json();
   maxDemoSeconds = Number(serverHealth.maxDemoCallSeconds || 300);
 
-  modelSelect.innerHTML = '';
-  for (const m of serverHealth.allowedModels) {
-    const opt = document.createElement('option');
-    opt.value = m;
-    opt.textContent = m;
-    if (m === serverHealth.defaultModel) opt.selected = true;
-    modelSelect.appendChild(opt);
+  if (modelSelect) {
+    modelSelect.innerHTML = '';
+    for (const m of serverHealth.allowedModels) {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      if (m === serverHealth.defaultModel) opt.selected = true;
+      modelSelect.appendChild(opt);
+    }
   }
 
-  voiceSelect.innerHTML = '';
-  for (const v of serverHealth.allowedVoices) {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    if (v === 'Puck') opt.selected = true;
-    voiceSelect.appendChild(opt);
+  if (voiceSelect) {
+    voiceSelect.innerHTML = '';
+    for (const v of serverHealth.allowedVoices) {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      if (v === serverHealth.defaultVoice) opt.selected = true;
+      voiceSelect.appendChild(opt);
+    }
   }
 
   if (serverHealth.hasApiKey) {
