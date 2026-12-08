@@ -674,11 +674,11 @@ async function loadConfig() {
   }
 
   if (serverHealth.hasApiKey) {
-    apiStatusBadge.textContent = 'Front Desk Ready';
-    apiStatusBadge.className = 'status-pill status-ok';
+    apiStatusBadge.textContent = 'Online';
+    apiStatusBadge.className = 'status-pill hidden';
     apiKeyBanner.classList.add('hidden');
   } else {
-    apiStatusBadge.textContent = 'API Key Missing';
+    apiStatusBadge.textContent = 'Voice Offline';
     apiStatusBadge.className = 'status-pill status-warn';
     apiKeyBanner.classList.remove('hidden');
   }

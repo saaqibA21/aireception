@@ -815,11 +815,11 @@ async function loadHealthAndConfig() {
   }
 
   if (serverHealth.hasApiKey) {
-    apiStatusBadge.textContent = 'Live Demo Ready';
-    apiStatusBadge.className = 'status-pill status-ok';
+    apiStatusBadge.textContent = 'Online';
+    apiStatusBadge.className = 'status-pill hidden';
     apiKeyBanner.classList.add('hidden');
   } else {
-    apiStatusBadge.textContent = 'Demo Key Missing';
+    apiStatusBadge.textContent = 'Voice Offline';
     apiStatusBadge.className = 'status-pill status-warn';
     apiKeyBanner.classList.remove('hidden');
   }
@@ -828,12 +828,11 @@ async function loadHealthAndConfig() {
     meetPasscodeInput.classList.remove('hidden');
   }
   if (serverHealth.hasMeetBot) {
-    meetStatusPill.textContent =
-      serverHealth.meetProvider === 'render' ? 'Meet Bot Ready (Render)' : 'Meet Bot Ready';
+    meetStatusPill.textContent = 'Ready';
     meetStatusPill.className = 'status-pill status-ok';
   } else {
-    meetStatusPill.textContent = 'Render Worker Setup Needed';
-    meetStatusPill.className = 'status-pill status-warn';
+    meetStatusPill.textContent = 'Not connected';
+    meetStatusPill.className = 'status-pill';
   }
 }
 
@@ -842,15 +841,15 @@ function formatMeetStatusLabel(code) {
     case 'joining_call':
       return 'Joining Google Meet...';
     case 'in_waiting_room':
-      return 'Waiting in lobby — click Admit in Google Meet!';
+      return 'Waiting in lobby — click Admit in Google Meet.';
     case 'in_call_not_recording':
     case 'in_call_recording':
-      return 'Meera AI is live inside Google Meet!';
+      return 'Meera is live inside Google Meet.';
     case 'call_ended':
     case 'done':
-      return 'Bot left the Google Meet call.';
+      return 'Left the Google Meet call.';
     case 'fatal':
-      return 'Bot encountered an error joining the meeting.';
+      return 'Could not join the Google Meet call.';
     default:
       return `Status: ${code}`;
   }
@@ -884,8 +883,7 @@ function startMeetPolling(botId) {
         activeMeetBotId = null;
         meetLeaveBtn.classList.add('hidden');
         meetJoinBtn.disabled = false;
-        meetStatusPill.textContent =
-          serverHealth?.meetProvider === 'render' ? 'Meet Bot Ready (Render)' : 'Meet Bot Ready';
+        meetStatusPill.textContent = 'Ready';
         meetStatusPill.className = 'status-pill status-ok';
       } else {
         meetStatusPill.textContent = data.status.replace(/_/g, ' ');
@@ -900,7 +898,7 @@ meetJoinForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   meetFeedback.classList.add('hidden');
   meetJoinBtn.disabled = true;
-  meetJoinBtn.textContent = 'Dispatching...';
+  meetJoinBtn.textContent = 'Connecting...';
 
   try {
     const res = await fetch('/api/meet/join', {
@@ -908,7 +906,7 @@ meetJoinForm.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         meetingUrl: meetUrlInput.value.trim(),
-        botName: meetBotNameInput.value.trim() || 'Meera AI Receptionist',
+        botName: meetBotNameInput.value.trim() || 'Meera - KuralDesk AI',
         passcode: meetPasscodeInput.value,
         language: selectedLanguage,
         voice: voiceSelect.value,
@@ -917,22 +915,22 @@ meetJoinForm.addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
-      throw new Error(data.error || 'Could not dispatch Meet bot.');
+      throw new Error(data.error || 'Could not join Google Meet.');
     }
 
     activeMeetBotId = data.botId;
     meetLeaveBtn.classList.remove('hidden');
     meetStatusPill.textContent = 'Joining Meet';
     meetStatusPill.className = 'status-pill status-ok';
-    meetFeedback.textContent = `${data.botName} is joining ${data.meetingUrl}. Remember to admit the bot if your Meet has a waiting room!`;
+    meetFeedback.textContent = `${data.botName} is joining ${data.meetingUrl}. Remember to admit them if your Meet has a waiting room.`;
     meetFeedback.className = 'form-status ok';
     startMeetPolling(activeMeetBotId);
   } catch (err) {
     meetJoinBtn.disabled = false;
-    meetFeedback.textContent = err?.message || 'Failed to send bot to Google Meet.';
+    meetFeedback.textContent = err?.message || 'Failed to join Google Meet.';
     meetFeedback.className = 'form-status err';
   } finally {
-    meetJoinBtn.textContent = 'Send Bot to Meet';
+    meetJoinBtn.textContent = 'Send to Meet';
   }
 });
 
@@ -947,8 +945,8 @@ meetLeaveBtn.addEventListener('click', async () => {
     activeMeetBotId = null;
     meetLeaveBtn.classList.add('hidden');
     meetJoinBtn.disabled = false;
-    meetStatusPill.textContent = 'Meet Bot Ready';
-    meetFeedback.textContent = 'Leave command sent to Meera AI.';
+    meetStatusPill.textContent = 'Ready';
+    meetFeedback.textContent = 'Removed from Google Meet.';
     meetFeedback.className = 'form-status ok';
   } finally {
     meetLeaveBtn.disabled = false;
@@ -1349,19 +1347,19 @@ function setDemoMode(mode) {
   waiterDietControls.classList.toggle('hidden', !isWaiter);
 
   callPanelTitle.textContent = isWaiter
-    ? 'Live Web Call — Kavin AI (Hotel Waiter)'
+    ? 'Table Ordering — Kavin'
     : isHotelRec
-      ? 'Live Web Call — Priya AI (Hotel Receptionist)'
-      : 'Live Web Call — Meera AI';
+      ? 'Hotel Front Desk — Priya'
+      : 'Clinic Receptionist — Meera';
   orbAvatar.textContent = isWaiter ? 'கவின்' : isHotelRec ? 'பிரியா' : 'மீரா';
-  orbSub.textContent = isWaiter ? 'Kavin AI' : isHotelRec ? 'Priya AI' : 'Meera AI';
+  orbSub.textContent = isWaiter ? 'Kavin' : isHotelRec ? 'Priya' : 'Meera';
   setOrbState(
     'idle',
     isWaiter
-      ? 'Ready for your table. Click Start Live Demo Call to ask for dish recommendations or order.'
+      ? 'Press Start Voice Call to ask for pairings or place a table order'
       : isHotelRec
-        ? 'Front Desk ready. Click Start Live Demo Call to book a room or request guest services.'
-        : 'Ready to connect. Click Start Live Demo Call and speak naturally.'
+        ? 'Press Start Voice Call to check rooms or log a guest request'
+        : 'Press Start Voice Call to speak with Meera'
   );
 
   quickPrompts.innerHTML = isWaiter

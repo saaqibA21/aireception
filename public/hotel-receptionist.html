@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Priya AI Hotel Receptionist — Anbu Grand Heritage Hotel</title>
+    <title>Priya — AI Hotel Receptionist | KuralDesk AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
@@ -15,180 +15,209 @@
   <body>
     <header class="navbar">
       <div class="container nav-inner">
-        <a href="/hotel-receptionist.html" class="brand">
-          <div class="brand-badge" aria-hidden="true">AG</div>
+        <a href="/" class="brand">
+          <div class="brand-mark" aria-hidden="true">KD</div>
           <div>
-            <span class="brand-name">Anbu Grand Heritage Hotel</span>
-            <span class="brand-tag">அன்பு கிராண்ட் ஹோட்டல் &middot; AI Front-Desk Reception</span>
+            <span class="brand-name">KuralDesk AI</span>
+            <span class="brand-tag">Hotel Front Desk &amp; Concierge</span>
           </div>
         </a>
 
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="/">Clinic Desk</a>
+          <a href="/hotel-receptionist.html">Hotel Front Desk</a>
+          <a href="/waiter.html">Dining Waiter</a>
+        </nav>
+
         <div class="nav-actions">
-          <a href="/waiter.html" class="btn btn-outline btn-sm">Hotel AI Waiter</a>
-          <a href="/" class="btn btn-outline btn-sm">Back to Main Site</a>
-          <span id="apiStatusBadge" class="status-pill status-checking">Checking server...</span>
+          <span id="apiStatusBadge" class="status-pill hidden">Checking...</span>
+          <a href="/#book-demo" class="btn btn-primary btn-sm">Book a Demo</a>
         </div>
       </div>
     </header>
 
-    <main class="demo-section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="section-kicker">Single-Page Drop-In Demo</span>
-            <h2>Talk to Priya &mdash; AI Hotel Front-Desk Receptionist</h2>
-            <p class="muted">
-              Check room availability, book suites, modify check-in dates, or request housekeeping
-              and airport pickup in <strong>Tamil</strong>, <strong>English</strong>, or
-              <strong>Malayalam</strong>.
-            </p>
+    <main>
+      <section class="demo-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>AI Hotel Receptionist &mdash; Priya</h2>
+              <p class="muted">
+                Checks room inventory, confirms reservations, and logs housekeeping requests in
+                Tamil, English, and Malayalam.
+              </p>
+            </div>
+            <div class="demo-controls-meta">
+              <details class="settings-disclosure">
+                <summary>Voice &amp; model</summary>
+                <div class="settings-popover">
+                  <div class="control-pill">
+                    <label for="voiceSelect">Voice</label>
+                    <select id="voiceSelect"></select>
+                  </div>
+                  <div class="control-pill">
+                    <label for="modelSelect">Model</label>
+                    <select id="modelSelect"></select>
+                  </div>
+                </div>
+              </details>
+            </div>
           </div>
 
-          <div class="demo-controls-meta">
-            <div class="control-pill">
-              <label for="voiceSelect">Voice</label>
-              <select id="voiceSelect" aria-label="AI Receptionist Voice"></select>
-            </div>
-            <div class="control-pill">
-              <label for="modelSelect">Engine</label>
-              <select id="modelSelect" aria-label="Gemini Live Model"></select>
-            </div>
+          <div id="apiKeyBanner" class="banner hidden">
+            Live voice calling is temporarily offline for this demo environment. You can still
+            inspect room inventory, reservations, and guest requests below.
           </div>
-        </div>
 
-        <div id="apiKeyBanner" class="banner hidden" role="alert">
-          <strong>Server Notice:</strong> Voice calls require <code>GEMINI_API_KEY</code> in server
-          environment variables.
-        </div>
-
-        <div class="demo-grid">
-          <!-- Left: AI Hotel Receptionist Call Console -->
-          <div class="panel call-panel">
-            <div class="panel-header">
-              <div>
-                <h3>Front Desk Call &mdash; Priya AI</h3>
-                <p class="muted small">24/7 Room Reservations, Check-In Info &amp; Guest Services</p>
+          <div class="demo-grid">
+            <section class="panel call-panel" aria-label="Hotel Front Desk Voice Console">
+              <div class="panel-header">
+                <div>
+                  <h3>Hotel Front Desk &mdash; Priya</h3>
+                  <span class="muted small">Speaks Tamil, English &amp; Malayalam naturally</span>
+                </div>
+                <div class="call-timer" id="callTimer">00:00</div>
               </div>
-              <div class="call-timer" id="callTimer">00:00</div>
-            </div>
 
-            <div class="lang-bar" role="group" aria-label="Preferred Language">
-              <button class="lang-btn active" data-lang="auto" type="button">
-                Auto (தமிழ் / EN / മലയാളം)
-              </button>
-              <button class="lang-btn" data-lang="ta" type="button">தமிழ் (Tamil)</button>
-              <button class="lang-btn" data-lang="en" type="button">English</button>
-              <button class="lang-btn" data-lang="ml" type="button">മലയാളം (Malayalam)</button>
-            </div>
+              <div class="lang-bar">
+                <button class="lang-btn active" type="button" data-lang="auto">Auto</button>
+                <button class="lang-btn" type="button" data-lang="ta">&#2980;&#2990;&#3007;&#2996;&#3021; (Tamil)</button>
+                <button class="lang-btn" type="button" data-lang="en">English</button>
+                <button class="lang-btn" type="button" data-lang="ml">&#3374;&#3378;&#3375;&#3390;&#3379;&#3330; (Malayalam)</button>
+              </div>
 
-            <div class="shield-bar" role="group" aria-label="Lobby Voice Isolation">
-              <button
-                id="noiseShieldBtn"
-                class="shield-btn active"
-                type="button"
-                title="Reduces lobby chatter &amp; TV noise"
-              >
-                Crowd / TV Shield: ON
-              </button>
-              <button id="pttModeBtn" class="shield-btn" type="button">
-                Push-to-Talk: OFF
-              </button>
-              <span id="gateIndicator" class="gate-pill hidden">Voice Gate: Ready</span>
-            </div>
+              <div class="shield-bar">
+                <button
+                  id="noiseShieldBtn"
+                  class="shield-btn active"
+                  type="button"
+                  title="Filters background lobby voices and traffic noise"
+                >
+                  Crowd / TV Shield: ON
+                </button>
+                <button
+                  id="pttModeBtn"
+                  class="shield-btn"
+                  type="button"
+                  title="Hold to talk in noisy lobbies"
+                >
+                  Hands-Free
+                </button>
+                <span id="gateIndicator" class="gate-pill">Mic Idle</span>
+              </div>
 
-            <div class="call-stage">
-              <div id="voiceOrb" class="voice-orb state-idle">
-                <div class="orb-ring ring-1"></div>
-                <div class="orb-ring ring-2"></div>
-                <div class="orb-core">
-                  <span class="orb-avatar">பிரியா</span>
-                  <span class="orb-sub">Priya AI</span>
+              <div class="call-stage">
+                <div id="voiceOrb" class="voice-orb state-idle">
+                  <div class="orb-core">
+                    <span class="orb-avatar">&#2986;&#3007;&#2992;&#3007;&#2991;&#3006;</span>
+                    <span class="orb-sub">Priya AI</span>
+                  </div>
+                  <div class="call-meta-col">
+                    <div class="call-status-text" id="callStatusText">
+                      Press Start Call to speak with Priya
+                    </div>
+                    <div class="level-track"><div class="level-fill"></div></div>
+                  </div>
+                </div>
+
+                <div class="call-controls">
+                  <button id="muteBtn" class="btn btn-secondary" type="button" disabled>
+                    <span id="muteIcon">Mic On</span>
+                  </button>
+                  <button id="pttHoldBtn" class="btn btn-ptt hidden" type="button" disabled>
+                    Hold to Speak
+                  </button>
+                  <button id="callBtn" class="btn btn-call" type="button">
+                    <span id="callBtnLabel">Start Reception Call</span>
+                  </button>
                 </div>
               </div>
 
-              <div class="call-status-text" id="callStatusText">
-                Front Desk ready. Click Call Hotel Reception to book a room or request services.
+              <div class="quick-prompts">
+                <span>Try saying:</span>
+                <span class="sample-chip">"Book a Deluxe Sea View room for 2 nights"</span>
+                <span class="sample-chip">"Send extra towels and water bottles to Room 304"</span>
               </div>
 
-              <div class="call-controls">
-                <button id="muteBtn" class="btn btn-secondary" type="button" disabled>
-                  <span id="muteIcon">Mic On</span>
-                </button>
-                <button id="pttHoldBtn" class="btn btn-ptt hidden" type="button" disabled>
-                  Hold to Speak (Space)
-                </button>
-                <button id="callBtn" class="btn btn-call" type="button">
-                  <span id="callBtnLabel">Call Hotel Reception</span>
-                </button>
+              <div class="transcript-section">
+                <div class="transcript-header">
+                  <h4>Live Conversation</h4>
+                  <button id="clearLogBtn" class="btn-link" type="button">Clear</button>
+                </div>
+                <div id="transcriptLog" class="transcript-log">
+                  <div class="empty-state">
+                    Start speaking or type a request below to check rooms, reserve a stay, or log a
+                    guest service request.
+                  </div>
+                </div>
+                <form id="textAssistForm" class="text-assist">
+                  <input
+                    id="textAssistInput"
+                    type="text"
+                    placeholder="Ask about rooms, rates, or request housekeeping..."
+                    disabled
+                  />
+                  <button id="textAssistBtn" class="btn btn-outline btn-sm" type="submit" disabled>
+                    Send
+                  </button>
+                </form>
               </div>
-            </div>
+            </section>
 
-            <div class="quick-prompts">
-              <span class="muted small">Try saying:</span>
-              <span class="sample-chip">"வணக்கம், நாளைக்கு 2 பேருக்கு AC room இருக்கா?"</span>
-              <span class="sample-chip">"Book a Family Suite for 4 guests starting tomorrow"</span>
-              <span class="sample-chip">"റൂം 101-ലേക്ക് airport pickup വേണം"</span>
-            </div>
+            <section class="panel desk-panel" aria-label="Hotel Front Desk Board">
+              <div class="panel-header">
+                <div>
+                  <h3>Front Desk &amp; Guest Requests</h3>
+                  <span class="muted small">
+                    Showing availability for <strong id="selectedDateLabel">Today</strong>
+                  </span>
+                </div>
 
-            <div class="transcript-section">
-              <div class="transcript-header">
-                <h4>Live Transcript &amp; Front-Desk Actions</h4>
-                <button id="clearLogBtn" class="btn-link" type="button">Clear</button>
-              </div>
-              <div id="transcriptLog" class="transcript-log">
-                <div class="empty-state">
-                  Start a call with Priya to book rooms, check availability, or log guest requests.
+                <div class="date-controls">
+                  <button class="date-chip active" type="button" data-date-mode="today">
+                    Today
+                  </button>
+                  <button class="date-chip" type="button" data-date-mode="tomorrow">Tomorrow</button>
+                  <input id="datePicker" type="date" aria-label="Check-in date" />
                 </div>
               </div>
-              <form id="textAssistForm" class="text-assist">
-                <input
-                  id="textAssistInput"
-                  type="text"
-                  placeholder="Optional: type guest name, phone, or special request..."
-                  disabled
-                />
-                <button id="textAssistBtn" type="submit" class="btn btn-secondary" disabled>
-                  Send
-                </button>
-              </form>
-            </div>
+
+              <div class="desk-section">
+                <div class="section-title-row">
+                  <h4>Room Reservations (<span id="reservationsCount">0</span>)</h4>
+                  <span class="live-dot-label"><span class="dot"></span> Live sync</span>
+                </div>
+                <div id="reservationsList" class="appointments-list"></div>
+              </div>
+
+              <div class="desk-section">
+                <h4>Guest Service &amp; Concierge Tickets (<span id="servicesCount">0</span>)</h4>
+                <div id="servicesList" class="appointments-list"></div>
+              </div>
+
+              <div class="desk-section">
+                <h4>Room Categories &amp; Availability</h4>
+                <div id="roomsGrid" class="doctors-grid"></div>
+              </div>
+            </section>
           </div>
+        </div>
+      </section>
+    </main>
 
-          <!-- Right: Live Hotel Front Desk -->
-          <div class="panel desk-panel">
-            <div class="panel-header">
-              <div>
-                <h3>Live Hotel Front Desk</h3>
-                <p class="muted small">Reservations, room availability &amp; concierge requests</p>
-              </div>
-              <div class="date-controls">
-                <button class="date-chip active" data-date-mode="today" type="button">Today</button>
-                <button class="date-chip" data-date-mode="tomorrow" type="button">Tomorrow</button>
-                <input id="datePicker" type="date" aria-label="Check-in date" />
-              </div>
-            </div>
-
-            <div class="desk-section">
-              <div class="section-title-row">
-                <h4>Room Reservations (<span id="reservationsCount">0</span>)</h4>
-                <span class="live-dot-label"><span class="dot"></span> Desk Sync</span>
-              </div>
-              <div id="reservationsList" class="appointments-list"></div>
-            </div>
-
-            <div class="desk-section">
-              <h4>Room Categories &amp; Open Rooms (<span id="selectedDateLabel">Today</span>)</h4>
-              <div id="roomsGrid" class="doctors-grid"></div>
-            </div>
-
-            <div class="desk-section">
-              <h4>Guest Concierge &amp; Housekeeping Requests (<span id="servicesCount">0</span>)</h4>
-              <div id="servicesList" class="appointments-list"></div>
-            </div>
-          </div>
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>KuralDesk AI</strong> &mdash; Hotel front desk voice assistant for Tamil, English
+          &amp; Malayalam hospitality.
+        </div>
+        <div class="footer-links">
+          <a href="/">Clinic Receptionist</a>
+          <a href="/waiter.html">AI Waiter</a>
+          <a href="/#book-demo">Book a Demo</a>
         </div>
       </div>
-    </main>
+    </footer>
 
     <script type="module" src="/hotel-receptionist.js"></script>
   </body>
