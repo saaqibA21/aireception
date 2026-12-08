@@ -87,6 +87,14 @@ export function renderMenuCards(containerEl, items = []) {
       card.appendChild(pairLine);
     }
 
+    const allergenLine = document.createElement('div');
+    allergenLine.className = 'doc-pairing';
+    allergenLine.textContent =
+      Array.isArray(item.allergens) && item.allergens.length > 0
+        ? `Allergens: ${item.allergens.join(', ')}`
+        : 'Allergen-free (no dairy, nuts, gluten, fish, or egg)';
+    card.appendChild(allergenLine);
+
     containerEl.appendChild(card);
   }
 }

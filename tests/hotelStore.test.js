@@ -71,6 +71,22 @@ test('recommendDishes respects diet, spice, allergens, combos, specials, and pai
   const specialsRec = await recommendDishes({ specialsOnly: true });
   assert.ok(specialsRec.chefSpecials.length >= 3);
   assert.ok(specialsRec.recommendations.every((r) => r.isChefSpecial));
+
+  const allergyRec = await recommendDishes({
+    avoidAllergens: ['cashews', 'milk', 'seafood'],
+  });
+  assert.ok(allergyRec.excludedAllergens.includes('nuts'));
+  assert.ok(allergyRec.excludedAllergens.includes('dairy'));
+  assert.ok(allergyRec.excludedAllergens.includes('fish'));
+  assert.ok(allergyRec.recommendations.length > 0);
+  assert.ok(
+    allergyRec.recommendations.every(
+      (r) =>
+        !r.allergens.includes('nuts') &&
+        !r.allergens.includes('dairy') &&
+        !r.allergens.includes('fish')
+    )
+  );
 });
 
 test('placeOrder supports ordering combo platters directly', async () => {

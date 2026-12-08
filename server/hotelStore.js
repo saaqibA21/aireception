@@ -805,7 +805,36 @@ function normalizeSpicePref(spicePreference) {
   return 'any';
 }
 
+function normalizeAllergenList(rawAllergens = []) {
+  const list = Array.isArray(rawAllergens) ? rawAllergens : [rawAllergens];
+  const mapped = new Set();
+  for (const entry of list) {
+    const tokens = String(entry || '')
+      .toLowerCase()
+      .split(/[,/|]+|\band\b/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const t of tokens) {
+      if (['dairy', 'milk', 'lactose', 'ghee', 'butter', 'paneer', 'cream', 'curd'].some((k) => t.includes(k))) {
+        mapped.add('dairy');
+      } else if (['nut', 'nuts', 'cashew', 'peanut', 'almond', 'pistachio'].some((k) => t.includes(k))) {
+        mapped.add('nuts');
+      } else if (['gluten', 'wheat', 'maida', 'flour'].some((k) => t.includes(k))) {
+        mapped.add('gluten');
+      } else if (['fish', 'seafood', 'anchovy', 'prawn', 'shellfish'].some((k) => t.includes(k))) {
+        mapped.add('fish');
+      } else if (t.includes('egg')) {
+        mapped.add('egg');
+      } else {
+        mapped.add(t);
+      }
+    }
+  }
+  return mapped;
+}
+
 function formatRecommendationItem(item, reasons = []) {
+  const allergens = Array.isArray(item.allergens) ? item.allergens : [];
   return {
     id: item.id,
     name: item.name,
@@ -816,6 +845,8 @@ function formatRecommendationItem(item, reasons = []) {
     spiceLevel: item.spiceLevel,
     priceInr: item.priceInr,
     prepTimeMin: item.prepTimeMin,
+    allergens,
+    allergenFree: allergens.length === 0,
     isChefSpecial: Boolean(item.isChefSpecial),
     isCombo: Boolean(item.isCombo),
     comboItems: item.comboItems || undefined,
@@ -849,11 +880,7 @@ export async function recommendDishes({
   const wantsSpecials =
     Boolean(specialsOnly) || /special|signature|best|popular|famous|chef/.test(queryText);
 
-  const blockedAllergens = new Set(
-    (Array.isArray(avoidAllergens) ? avoidAllergens : [avoidAllergens])
-      .map((a) => String(a || '').trim().toLowerCase())
-      .filter(Boolean)
-  );
+  const blockedAllergens = normalizeAllergenList(avoidAllergens);
 
   const pairingDish = pairingFor ? resolveDish(pairingFor) : null;
 
@@ -933,6 +960,7 @@ export async function recommendDishes({
 
   return {
     count: top.length,
+    excludedAllergens: Array.from(blockedAllergens),
     recommendations: top,
     recommendedCombos,
     chefSpecials,

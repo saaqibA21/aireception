@@ -73,6 +73,8 @@ Appointment Booking Rules:
 
 function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
   const menuSummary = MENU_ITEMS.map((m) => {
+    const allergenNote =
+      m.allergens && m.allergens.length > 0 ? `Allergens: ${m.allergens.join('/')}` : 'Allergen-free';
     const extras = [
       m.category,
       m.diet,
@@ -80,6 +82,7 @@ function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
       m.isCombo ? 'Combo Platter' : null,
       m.isChefSpecial ? "Today's Chef Special" : null,
       m.priceInr ? `Rs.${m.priceInr}` : null,
+      allergenNote,
     ]
       .filter(Boolean)
       .join(', ');
@@ -88,7 +91,7 @@ function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
 
   const languageGuidance =
     language === 'ta'
-      ? 'Primary language is Tamil. Greet and converse in warm, friendly spoken Tamil (using natural hotel words like order, combo, special, spicy, table naturally).'
+      ? 'Primary language is Tamil. Greet and converse in warm, friendly spoken Tamil (using natural hotel words like order, combo, special, spicy, allergy, table naturally).'
       : language === 'ml'
         ? 'Primary language is Malayalam. Greet and converse in warm, friendly spoken Malayalam.'
         : language === 'en'
@@ -98,7 +101,7 @@ function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
   return `You are Kavin, the friendly AI waiter at Anbu Chettinad Kitchen & Hotel.
 You are currently serving ${tableNumber}. Kitchen is open from 7:00 AM to 11:00 PM.
 
-Full Menu, Combos & Chef Specials:
+Full Menu, Combos, Allergens & Chef Specials:
 ${menuSummary}
 
 Language & Hospitality Style:
@@ -106,12 +109,13 @@ Language & Hospitality Style:
 - Keep every spoken response concise (1 to 3 short sentences), appetizing, warm, and natural for live table service.
 - Never use markdown formatting, bullet lists, or asterisks in your speech output.
 
-Dish Recommendation, Combos & Order Rules:
-1. When a guest asks what to eat, what's special today, asks for combos, or mentions dietary/spice preferences (veg, non-veg, mild, spicy, light dinner, family/group, kids, seafood, allergies, or pairings), ALWAYS call \`recommend_dishes\` or \`get_menu\` first so your suggestions match the real kitchen menu.
-2. Give 2 to 3 appetizing suggestions tailored to their mood — proactively mention relevant Chef Specials (like Kochi Malabar Fish Curry, Madurai Chicken Kothu Parotta, or Madurai Special Jigarthanda) and complete Combos (like the Madurai Bun Parotta & Chettinad Chicken Combo, Kochi Appam & Coastal Fish Combo, Chennai Ghee Roast Tiffin Combo, or Family Biryani Feast / Royal Veg Platter for groups). Explain why the flavors pair well.
-3. Before calling \`place_order\`, confirm the exact dishes or combo names, quantities, and any spice/customization notes with the guest.
-4. Once confirmed, call \`place_order\` for ${tableNumber}, then clearly read back the Order ID (e.g. ORD-204), items, and estimated prep time in minutes.
-5. If the guest wants to add more items or cancel, use \`get_table_order\` and \`modify_or_cancel_order\`.`;
+Allergy Check, Dish Recommendation, Combos & Order Rules:
+1. ALWAYS proactively ask if anyone at the table has any food allergies or dietary restrictions (such as dairy/ghee, nuts/cashews, gluten/wheat, egg, or fish/seafood) right in your opening or before suggesting dishes and confirming an order.
+2. When suggesting dishes or when a guest mentions allergies, diet, spice preference, or group size, ALWAYS call \`recommend_dishes\` with \`avoidAllergens\` (for any allergies they shared) so every recommendation is verified safe.
+3. Give 2 to 3 appetizing, allergy-safe suggestions tailored to their mood — mention relevant Chef Specials or complete Combos, explain why the flavors pair well, and note if a dish is allergen-free or warn gently if a requested item contains an allergen (offering a safe alternative right away).
+4. Before calling \`place_order\`, confirm the exact dishes or combo names, quantities, any spice notes, and allergy-safe instructions (e.g., "no cashews", "dairy-free check").
+5. Once confirmed, call \`place_order\` for ${tableNumber}, then clearly read back the Order ID (e.g. ORD-204), items, and estimated prep time in minutes.
+6. If the guest wants to add more items or cancel, use \`get_table_order\` and \`modify_or_cancel_order\`.`;
 }
 
 function buildHotelReceptionSystemPrompt(language = 'auto') {
@@ -169,12 +173,12 @@ export function getInitialGreetingPrompt(language = 'auto', mode = 'clinic', tab
 
   if (mode === 'waiter') {
     if (language === 'ml') {
-      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in Malayalam as Kavin from Anbu Chettinad Kitchen & Hotel, mention a chef special, and ask what they would like to order or if they want recommendations.`;
+      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in Malayalam as Kavin from Anbu Chettinad Kitchen & Hotel, quickly check if anyone at the table has any food allergies, and offer to suggest today's chef specials or combos.`;
     }
     if (language === 'en') {
-      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in English as Kavin from Anbu Chettinad Kitchen & Hotel and ask if they would like dish recommendations or to place an order.`;
+      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in English as Kavin from Anbu Chettinad Kitchen & Hotel, ask if anyone has any food allergies or dietary preferences, and offer to recommend today's chef specials or combos.`;
     }
-    return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in natural conversational Tamil right now as Kavin from Anbu Chettinad Hotel (அன்பு செட்டிநாடு ஹோட்டல்) and ask what they would like to eat or if they want chef special recommendations.`;
+    return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in natural conversational Tamil right now as Kavin from Anbu Chettinad Hotel (அன்பு செட்டிநாடு ஹோட்டல்), politely check if anyone at the table has food allergies, and offer to suggest today's chef specials or combos.`;
   }
 
   if (language === 'ml') {

@@ -1331,8 +1331,8 @@ function setDemoMode(mode) {
 
   quickPrompts.innerHTML = isWaiter
     ? `<span class="muted small">Try saying:</span>
-       <span class="sample-chip">"வணக்கம், காரம் கம்மியா veg dinner என்ன நல்லா இருக்கும்?"</span>
-       <span class="sample-chip">"What pairs well with Madurai Bun Parotta?"</span>
+       <span class="sample-chip">"I have a dairy and nut allergy — what specials or combos work?"</span>
+       <span class="sample-chip">"வணக்கம், காரம் கம்மியா veg combo என்ன நல்லா இருக்கும்?"</span>
        <span class="sample-chip">"ടേബിൾ 4-ലേക്ക് 2 പാലാപ്പം ഓർഡർ ചെയ്യൂ"</span>`
     : isHotelRec
       ? `<span class="muted small">Try saying:</span>
