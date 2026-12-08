@@ -25,7 +25,6 @@ const reservationsCount = document.getElementById('reservationsCount');
 const roomsGrid = document.getElementById('roomsGrid');
 const servicesList = document.getElementById('servicesList');
 const servicesCount = document.getElementById('servicesCount');
-const selectedDateLabel = document.getElementById('selectedDateLabel');
 
 let selectedLanguage = 'auto';
 let selectedDate = '';
@@ -538,7 +537,6 @@ document.querySelectorAll('.date-chip').forEach((btn) => {
     btn.classList.add('active');
     selectedDate = btn.dataset.dateMode === 'tomorrow' ? tomorrowDate : todayDate;
     datePicker.value = selectedDate;
-    selectedDateLabel.textContent = selectedDate;
     refreshFrontDesk();
   });
 });
@@ -547,7 +545,6 @@ datePicker.addEventListener('change', () => {
   if (!datePicker.value) return;
   document.querySelectorAll('.date-chip').forEach((b) => b.classList.remove('active'));
   selectedDate = datePicker.value;
-  selectedDateLabel.textContent = selectedDate;
   refreshFrontDesk();
 });
 
@@ -652,7 +649,6 @@ async function loadConfig() {
   tomorrowDate = serverHealth.tomorrow;
   selectedDate = todayDate;
   datePicker.value = selectedDate;
-  selectedDateLabel.textContent = selectedDate;
   maxDemoSeconds = Number(serverHealth.maxDemoCallSeconds || 300);
 
   if (modelSelect) {

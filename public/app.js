@@ -46,7 +46,6 @@ const orbAvatar = document.getElementById('orbAvatar');
 const orbSub = document.getElementById('orbSub');
 const quickPrompts = document.getElementById('quickPrompts');
 const deskPanelTitle = document.getElementById('deskPanelTitle');
-const deskPanelSub = document.getElementById('deskPanelSub');
 const clinicDateControls = document.getElementById('clinicDateControls');
 const waiterDietControls = document.getElementById('waiterDietControls');
 const deskTopTitle = document.getElementById('deskTopTitle');
@@ -1349,11 +1348,6 @@ function setDemoMode(mode) {
     : isHotelRec
       ? 'Live Hotel Front Desk'
       : 'Live Clinic Reception Desk';
-  deskPanelSub.textContent = isWaiter
-    ? 'Watch orders update automatically as Kavin takes them'
-    : isHotelRec
-      ? 'Watch room reservations & availability update live'
-      : 'Watch appointments update automatically as you speak';
 
   deskTopTitle.innerHTML = isWaiter
     ? 'Active Table Orders (<span id="appointmentsCount">0</span>)'
