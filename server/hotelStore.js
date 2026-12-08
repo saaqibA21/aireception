@@ -22,6 +22,258 @@ function getKvConfig() {
 }
 
 export const MENU_ITEMS = [
+  // Combos & Platters
+  {
+    id: 'combo-bun-parotta-chettinad',
+    name: 'Madurai Bun Parotta & Chettinad Chicken Combo',
+    nameTa: 'பன் பரோட்டா & செட்டிநாடு சிக்கன் காம்போ',
+    nameMl: 'ബൺ പൊറോട്ട & ചെട്ടിനാട് ചിക്കൻ കോംബോ',
+    category: 'Combos & Platters',
+    diet: 'non-veg',
+    spiceLevel: 'spicy',
+    isChefSpecial: true,
+    isCombo: true,
+    priceInr: 440,
+    prepTimeMin: 18,
+    allergens: ['gluten', 'dairy'],
+    comboItems: ['Madurai Bun Parotta (2 pcs)', 'Chicken Chettinad Masala', 'Madurai Nannari Lemon Sarbath'],
+    pairings: ['Chilled Elaneer Payasam', 'Madras Chicken 65 (Boneless)'],
+    tags: ['combo', 'platter', 'dinner', 'lunch', 'madurai', 'chettinad', 'value', 'popular', 'couple'],
+    description: '2 flaky Madurai Bun Parottas paired with Chicken Chettinad Masala and a cooling Nannari Sarbath.',
+  },
+  {
+    id: 'combo-chennai-tiffin',
+    name: 'Chennai Ghee Roast Tiffin Combo',
+    nameTa: 'சென்னை நெய் ரோஸ்ட் டிபன் காம்போ',
+    nameMl: 'ചെന്നൈ നെയ്യ് റോസ്റ്റ് ടിഫിൻ കോംബോ',
+    category: 'Combos & Platters',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: true,
+    isCombo: true,
+    priceInr: 290,
+    prepTimeMin: 12,
+    allergens: ['dairy'],
+    comboItems: ['Madurai Ghee Roast Dosa', 'Crispy Medhu Vada (2 pcs)', 'Kumbakonam Degree Filter Coffee'],
+    pairings: ['Pongal with Ghee Cashew', 'Chilled Elaneer Payasam'],
+    tags: ['combo', 'breakfast', 'tiffin', 'dinner', 'veg', 'mild', 'classic', 'quick', 'light'],
+    description: 'Crisp Madurai Ghee Roast Dosa with 2 golden Medhu Vadas, 3 chutneys, sambar, and hot Filter Coffee.',
+  },
+  {
+    id: 'combo-kochi-coastal',
+    name: 'Kochi Appam & Malabar Fish Curry Combo',
+    nameTa: 'பாலாப்பம் & மலபார் மீன் குழம்பு காம்போ',
+    nameMl: 'പാലപ്പം & മലബാർ ഫിഷ് കറി കോംബോ',
+    category: 'Combos & Platters',
+    diet: 'non-veg',
+    spiceLevel: 'medium',
+    isChefSpecial: true,
+    isCombo: true,
+    priceInr: 490,
+    prepTimeMin: 16,
+    allergens: ['fish', 'dairy', 'nuts'],
+    comboItems: ['Palappam (3 pcs)', 'Kochi Malabar Fish Curry', 'Chilled Elaneer Payasam'],
+    pairings: ['Nethili Masala Fry', 'Spiced Buttermilk (Neer Mor)'],
+    tags: ['combo', 'kerala', 'coastal', 'fish', 'seafood', 'dinner', 'lunch', 'signature'],
+    description: '3 lacy Palappams with coconut-tamarind Malabar Fish Curry and Chilled Elaneer Payasam.',
+  },
+  {
+    id: 'combo-family-biryani-feast',
+    name: 'Family Chettinad Biryani Feast (Serves 3-4)',
+    nameTa: 'குடும்ப செட்டிநாடு பிரியாணி விருந்து',
+    nameMl: 'ഫാമിലി ചെട്ടിനാട് ബിരിയാണി ഫീസ്റ്റ്',
+    category: 'Combos & Platters',
+    diet: 'non-veg',
+    spiceLevel: 'medium',
+    isChefSpecial: true,
+    isCombo: true,
+    priceInr: 1290,
+    prepTimeMin: 22,
+    allergens: ['dairy', 'nuts'],
+    comboItems: [
+      'Ambur Mutton Dum Biryani (2)',
+      'Madras Chicken 65 (Boneless)',
+      'Chilled Elaneer Payasam (2)',
+      'Madurai Nannari Lemon Sarbath (2)',
+    ],
+    pairings: ['Karaikudi Mutton Sukka', 'Madurai Special Jigarthanda'],
+    tags: ['combo', 'family', 'group', 'biryani', 'feast', 'platter', 'celebration', 'dinner', 'lunch'],
+    description: 'Complete family feast: 2 Ambur Mutton Biryanis, Chicken 65, 2 Elaneer Payasams, and 2 Nannari Sarbaths.',
+  },
+  {
+    id: 'combo-royal-veg-platter',
+    name: 'Royal Veg Family Platter (Serves 3-4)',
+    nameTa: 'ராயல் வெஜ் குடும்ப பிளாட்டர்',
+    nameMl: 'റോയൽ വെജ് ഫാമിലി പ്ലാറ്റർ',
+    category: 'Combos & Platters',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: true,
+    isCombo: true,
+    priceInr: 1050,
+    prepTimeMin: 18,
+    allergens: ['dairy', 'gluten', 'nuts'],
+    comboItems: [
+      'Kaima Rice Paneer Biryani',
+      'Madurai Bun Parotta (2 pcs)',
+      'Paneer Butter Masala',
+      'Crispy Gobi 65',
+      'Chilled Elaneer Payasam (2)',
+    ],
+    pairings: ['Fresh Lime Mint Cooler', 'Kumbakonam Degree Filter Coffee'],
+    tags: ['combo', 'family', 'group', 'veg', 'platter', 'feast', 'celebration', 'kids', 'mild'],
+    description: 'Veg sharing platter with Paneer Biryani, Bun Parotta, Paneer Butter Masala, Crispy Gobi 65, and 2 Payasams.',
+  },
+  {
+    id: 'combo-kerala-light-dinner',
+    name: 'Light Kerala Dinner & Payasam Combo',
+    nameTa: 'லைட் கேரளா டின்னர் & பாயாசம் காம்போ',
+    nameMl: 'ലൈറ്റ് കേരള ഡിന്നർ & പായസം കോംബോ',
+    category: 'Combos & Platters',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    isCombo: true,
+    priceInr: 340,
+    prepTimeMin: 12,
+    allergens: ['dairy', 'nuts'],
+    comboItems: ['Palappam with Veg Stew', 'Idiyappam with Coconut Kurma', 'Chilled Elaneer Payasam'],
+    pairings: ['Kumbakonam Degree Filter Coffee', 'Spiced Buttermilk (Neer Mor)'],
+    tags: ['combo', 'light', 'dinner', 'kerala', 'veg', 'mild', 'kids', 'healthy', 'comfort'],
+    description: 'Gentle coconut-rich Kerala dinner combining Palappam Veg Stew, Idiyappam Kurma, and Elaneer Payasam.',
+  },
+
+  // Starters
+  {
+    id: 'dish-mutton-sukka',
+    name: 'Karaikudi Mutton Sukka',
+    nameTa: 'காரைக்குடி மட்டன் சுக்கா',
+    nameMl: 'കാരക്കുടി മട്ടൻ ചുക്ക',
+    category: 'Starters',
+    diet: 'non-veg',
+    spiceLevel: 'spicy',
+    isChefSpecial: true,
+    priceInr: 360,
+    prepTimeMin: 16,
+    allergens: [],
+    pairings: ['Madurai Bun Parotta (2 pcs)', 'Palappam with Veg Stew', 'Madurai Nannari Lemon Sarbath'],
+    tags: ['starter', 'dry', 'spicy', 'pepper', 'meat', 'mutton', 'chettinad'],
+    description: 'Slow-roasted boneless mutton tossed with crushed black pepper, shallots, and curry leaves.',
+  },
+  {
+    id: 'dish-chicken-65',
+    name: 'Madras Chicken 65 (Boneless)',
+    nameTa: 'மெட்ராஸ் சிக்கன் 65',
+    nameMl: 'മദ്രാസ് ചിക്കൻ 65',
+    category: 'Starters',
+    diet: 'non-veg',
+    spiceLevel: 'medium',
+    isChefSpecial: true,
+    priceInr: 280,
+    prepTimeMin: 14,
+    allergens: [],
+    pairings: ['Ambur Mutton Dum Biryani', 'Madurai Bun Parotta (2 pcs)', 'Fresh Lime Mint Cooler'],
+    tags: ['starter', 'crispy', 'snack', 'popular', 'chicken', 'kids'],
+    description: 'Crisp ginger-garlic marinated boneless chicken bites finished with green chillies and curry leaves.',
+  },
+  {
+    id: 'dish-nethili-fry',
+    name: 'Rameswaram Nethili Masala Fry',
+    nameTa: 'நெத்திலி மசாலா வறுவல்',
+    nameMl: 'നെത്തോലി മസാല ഫ്രൈ',
+    category: 'Starters',
+    diet: 'non-veg',
+    spiceLevel: 'spicy',
+    isChefSpecial: true,
+    priceInr: 290,
+    prepTimeMin: 14,
+    allergens: ['fish'],
+    pairings: ['Kochi Malabar Fish Curry', 'Soft Kal Dosa (2 pcs) with Vada Curry', 'Spiced Buttermilk (Neer Mor)'],
+    tags: ['starter', 'crispy', 'fish', 'seafood', 'coastal', 'spicy', 'crunchy'],
+    description: 'Crispy coastal anchovies marinated in turmeric, red chilli, and crushed garlic.',
+  },
+  {
+    id: 'dish-kozhi-milagu',
+    name: 'Kozhi Milagu Varuval (Pepper Chicken)',
+    nameTa: 'கோழி மிளகு வறுவல்',
+    nameMl: 'കോഴി കുരുമുളക് വരട്ടിയത്',
+    category: 'Starters',
+    diet: 'non-veg',
+    spiceLevel: 'spicy',
+    isChefSpecial: false,
+    priceInr: 295,
+    prepTimeMin: 15,
+    allergens: [],
+    pairings: ['Malabar Nool Parotta (2 pcs)', 'Palappam with Veg Stew', 'Madurai Nannari Lemon Sarbath'],
+    tags: ['starter', 'chicken', 'pepper', 'dry', 'spicy', 'chettinad'],
+    description: 'Pan-roasted chicken morsels glazed in freshly pounded Tellicherry pepper and fennel.',
+  },
+  {
+    id: 'dish-paneer-pepper',
+    name: 'Milagu Paneer Roast',
+    nameTa: 'மிளகு பன்னீர் ரோஸ்ட்',
+    nameMl: 'കുരുമുളക് പനീർ റോസ്റ്റ്',
+    category: 'Starters',
+    diet: 'veg',
+    spiceLevel: 'medium',
+    isChefSpecial: false,
+    priceInr: 250,
+    prepTimeMin: 12,
+    allergens: ['dairy'],
+    pairings: ['Madurai Bun Parotta (2 pcs)', 'Palappam with Veg Stew', 'Fresh Lime Mint Cooler'],
+    tags: ['starter', 'crispy', 'veg', 'pepper', 'protein', 'paneer'],
+    description: 'Soft malai paneer pan-tossed with Tellicherry black pepper, garlic, and curry leaves.',
+  },
+  {
+    id: 'dish-mushroom-pepper',
+    name: 'Ghee Pepper Mushroom Roast',
+    nameTa: 'நெய் மிளகு காளான் ரோஸ்ட்',
+    nameMl: 'നെയ്യ് കുരുമുളക് മഷ്റൂം റോസ്റ്റ്',
+    category: 'Starters',
+    diet: 'veg',
+    spiceLevel: 'medium',
+    isChefSpecial: true,
+    priceInr: 240,
+    prepTimeMin: 12,
+    allergens: ['dairy'],
+    pairings: ['Malabar Nool Parotta (2 pcs)', 'Soft Kal Dosa (2 pcs) with Vada Curry'],
+    tags: ['starter', 'veg', 'mushroom', 'pepper', 'ghee', 'roast', 'chettinad'],
+    description: 'Button mushrooms seared in cow ghee with shallots, black pepper, and aromatic curry leaves.',
+  },
+  {
+    id: 'dish-gobi-65',
+    name: 'Crispy Gobi 65',
+    nameTa: 'கிரிஸ்பி கோபி 65',
+    nameMl: 'ക്രിസ്പി ഗോബി 65',
+    category: 'Starters',
+    diet: 'veg',
+    spiceLevel: 'medium',
+    isChefSpecial: false,
+    priceInr: 210,
+    prepTimeMin: 12,
+    allergens: [],
+    pairings: ['Kaima Rice Paneer Biryani', 'Fresh Lime Mint Cooler'],
+    tags: ['starter', 'crispy', 'snack', 'kids', 'crunchy', 'veg'],
+    description: 'Golden-fried cauliflower florets tossed with South Indian spices and fried curry leaves.',
+  },
+  {
+    id: 'dish-medhu-vada',
+    name: 'Crispy Medhu Vada (2 pcs)',
+    nameTa: 'மெது வடை',
+    nameMl: 'ഉഴുന്നുവട',
+    category: 'Starters',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    priceInr: 110,
+    prepTimeMin: 8,
+    allergens: [],
+    pairings: ['Madurai Ghee Roast Dosa', 'Kumbakonam Degree Filter Coffee'],
+    tags: ['starter', 'snack', 'breakfast', 'tiffin', 'crispy', 'mild', 'kids', 'classic'],
+    description: 'Fluffy golden urad-dal lentil doughnuts served crisp with coconut chutney and sambar.',
+  },
+
+  // Mains
   {
     id: 'dish-ghee-roast',
     name: 'Madurai Ghee Roast Dosa',
@@ -31,10 +283,11 @@ export const MENU_ITEMS = [
     diet: 'veg',
     spiceLevel: 'mild',
     isChefSpecial: true,
+    priceInr: 170,
     prepTimeMin: 10,
     allergens: ['dairy'],
-    pairings: ['Medhu Vada', 'Madras Filter Coffee'],
-    tags: ['crispy', 'breakfast', 'dinner', 'light', 'kids', 'classic', 'comfort'],
+    pairings: ['Crispy Medhu Vada (2 pcs)', 'Kumbakonam Degree Filter Coffee'],
+    tags: ['crispy', 'dosa', 'breakfast', 'dinner', 'light', 'kids', 'classic', 'comfort'],
     description: 'Golden crisp dosa roasted in pure cow ghee with 3 chutneys and sambar.',
   },
   {
@@ -46,11 +299,44 @@ export const MENU_ITEMS = [
     diet: 'veg',
     spiceLevel: 'mild',
     isChefSpecial: true,
+    priceInr: 190,
     prepTimeMin: 12,
     allergens: [],
-    pairings: ['Elaneer Payasam', 'Pepper Paneer Fry'],
-    tags: ['light', 'dinner', 'coconut', 'kids', 'healthy', 'comfort', 'kerala'],
+    pairings: ['Chilled Elaneer Payasam', 'Milagu Paneer Roast'],
+    tags: ['light', 'dinner', 'coconut', 'kids', 'healthy', 'comfort', 'kerala', 'appam'],
     description: 'Lacy fermented rice hoppers served with creamy coconut-milk vegetable stew.',
+  },
+  {
+    id: 'dish-kal-dosa',
+    name: 'Soft Kal Dosa (2 pcs) with Vada Curry',
+    nameTa: 'கல் தோசை & வடகறி',
+    nameMl: 'കൽ ദോശ & വട കറി',
+    category: 'Mains',
+    diet: 'veg',
+    spiceLevel: 'medium',
+    isChefSpecial: false,
+    priceInr: 185,
+    prepTimeMin: 11,
+    allergens: [],
+    pairings: ['Kumbakonam Degree Filter Coffee', 'Madurai Nannari Lemon Sarbath'],
+    tags: ['dosa', 'soft', 'dinner', 'tiffin', 'chennai', 'comfort', 'veg'],
+    description: 'Spongy tawa-griddled dosas served with aromatic Chennai-style spiced lentil vada curry.',
+  },
+  {
+    id: 'dish-idiyappam-kurma',
+    name: 'Idiyappam with Coconut Kurma',
+    nameTa: 'இடியாப்பம் & தேங்காய் குருமா',
+    nameMl: 'ഇടിയപ്പം & തേങ്ങാക്കുറുമ',
+    category: 'Mains',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    priceInr: 175,
+    prepTimeMin: 10,
+    allergens: ['nuts'],
+    pairings: ['Chilled Elaneer Payasam', 'Spiced Buttermilk (Neer Mor)'],
+    tags: ['light', 'steamed', 'dinner', 'breakfast', 'kids', 'healthy', 'mild', 'kerala'],
+    description: 'Delicate steamed rice string hoppers paired with mildly spiced cashew-coconut vegetable kurma.',
   },
   {
     id: 'dish-chettinad-chicken',
@@ -61,12 +347,63 @@ export const MENU_ITEMS = [
     diet: 'non-veg',
     spiceLevel: 'spicy',
     isChefSpecial: true,
+    priceInr: 310,
     prepTimeMin: 18,
     allergens: [],
-    pairings: ['Madurai Bun Parotta', 'Kal Dosa', 'Nannari Sarbath'],
-    tags: ['spicy', 'curry', 'dinner', 'lunch', 'chettinad', 'rich'],
+    pairings: ['Madurai Bun Parotta (2 pcs)', 'Soft Kal Dosa (2 pcs) with Vada Curry', 'Madurai Nannari Lemon Sarbath'],
+    tags: ['spicy', 'curry', 'chicken', 'dinner', 'lunch', 'chettinad', 'rich'],
     description: 'Roasted black pepper, kalpasi, and fennel chicken curry in authentic Karaikudi style.',
   },
+  {
+    id: 'dish-malabar-fish',
+    name: 'Kochi Malabar Fish Curry',
+    nameTa: 'கொச்சி மலபார் மீன் குழம்பு',
+    nameMl: 'കൊച്ചി മലബാർ ഫിഷ് കറി',
+    category: 'Mains',
+    diet: 'non-veg',
+    spiceLevel: 'medium',
+    isChefSpecial: true,
+    priceInr: 340,
+    prepTimeMin: 16,
+    allergens: ['fish'],
+    pairings: ['Palappam with Veg Stew', 'Malabar Nool Parotta (2 pcs)', 'Rameswaram Nethili Masala Fry'],
+    tags: ['fish', 'seafood', 'curry', 'kerala', 'coastal', 'coconut', 'lunch', 'dinner'],
+    description: 'Fresh seer fish simmered in creamy coconut milk, kudampuli, ginger, and curry leaf gravy.',
+  },
+  {
+    id: 'dish-kongu-mutton',
+    name: 'Kongu Mutton Chukka Kuzhambu',
+    nameTa: 'கொங்கு மட்டன் குழம்பு',
+    nameMl: 'കൊങ്കു മട്ടൻ കറി',
+    category: 'Mains',
+    diet: 'non-veg',
+    spiceLevel: 'spicy',
+    isChefSpecial: false,
+    priceInr: 380,
+    prepTimeMin: 20,
+    allergens: [],
+    pairings: ['Madurai Bun Parotta (2 pcs)', 'Malabar Nool Parotta (2 pcs)'],
+    tags: ['mutton', 'curry', 'spicy', 'dinner', 'lunch', 'traditional'],
+    description: 'Slow-braised bone-in mutton curry finished with freshly roasted Kongunadu spices and small onions.',
+  },
+  {
+    id: 'dish-paneer-butter',
+    name: 'Paneer Butter Masala',
+    nameTa: 'பன்னீர் பட்டர் மசாலா',
+    nameMl: 'പനീർ ബട്ടർ മസാല',
+    category: 'Mains',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    priceInr: 260,
+    prepTimeMin: 14,
+    allergens: ['dairy', 'nuts'],
+    pairings: ['Madurai Bun Parotta (2 pcs)', 'Malabar Nool Parotta (2 pcs)', 'Fresh Lime Mint Cooler'],
+    tags: ['paneer', 'curry', 'mild', 'kids', 'veg', 'creamy', 'popular', 'dinner'],
+    description: 'Cubes of soft paneer simmered in silky tomato-butter cashew gravy with kasuri methi.',
+  },
+
+  // Breads & Rice
   {
     id: 'dish-mutton-biryani',
     name: 'Ambur Mutton Dum Biryani',
@@ -76,11 +413,28 @@ export const MENU_ITEMS = [
     diet: 'non-veg',
     spiceLevel: 'medium',
     isChefSpecial: true,
+    priceInr: 390,
     prepTimeMin: 20,
     allergens: ['dairy'],
-    pairings: ['Chicken 65', 'Nannari Sarbath'],
-    tags: ['biryani', 'rice', 'lunch', 'dinner', 'filling', 'popular', 'celebration'],
+    pairings: ['Madras Chicken 65 (Boneless)', 'Madurai Nannari Lemon Sarbath', 'Chilled Elaneer Payasam'],
+    tags: ['biryani', 'rice', 'mutton', 'lunch', 'dinner', 'filling', 'popular', 'celebration'],
     description: 'Fragrant seeraga samba rice slow-cooked on dum with tender mutton, served with brinjal pachadi and raita.',
+  },
+  {
+    id: 'dish-dindigul-chicken-biryani',
+    name: 'Dindigul Seeraga Samba Chicken Biryani',
+    nameTa: 'திண்டுக்கல் சீரக சம்பா சிக்கன் பிரியாணி',
+    nameMl: 'ദിണ്ടിഗൽ സീരകസമ്പ ചിക്കൻ ബിരിയാണി',
+    category: 'Breads & Rice',
+    diet: 'non-veg',
+    spiceLevel: 'medium',
+    isChefSpecial: true,
+    priceInr: 320,
+    prepTimeMin: 18,
+    allergens: ['dairy'],
+    pairings: ['Madras Chicken 65 (Boneless)', 'Spiced Buttermilk (Neer Mor)', 'Madurai Special Jigarthanda'],
+    tags: ['biryani', 'rice', 'chicken', 'lunch', 'dinner', 'popular', 'filling'],
+    description: 'Short-grain seeraga samba rice cooked with peppery Dindigul masala, mint, and succulent chicken.',
   },
   {
     id: 'dish-veg-pulao',
@@ -91,11 +445,28 @@ export const MENU_ITEMS = [
     diet: 'veg',
     spiceLevel: 'medium',
     isChefSpecial: false,
+    priceInr: 270,
     prepTimeMin: 16,
     allergens: ['dairy', 'nuts'],
-    pairings: ['Gobi 65', 'Fresh Lime Mint Cooler'],
+    pairings: ['Crispy Gobi 65', 'Fresh Lime Mint Cooler'],
     tags: ['biryani', 'rice', 'lunch', 'dinner', 'veg', 'filling'],
     description: 'Aromatic seeraga samba rice layered with seared paneer cubes, cashews, and mint.',
+  },
+  {
+    id: 'dish-kothu-parotta',
+    name: 'Madurai Chicken Kothu Parotta',
+    nameTa: 'மதுரை சிக்கன் கொத்து பரோட்டா',
+    nameMl: 'മധുര ചിക്കൻ കൊത്തു പൊറോട്ട',
+    category: 'Breads & Rice',
+    diet: 'non-veg',
+    spiceLevel: 'spicy',
+    isChefSpecial: true,
+    priceInr: 280,
+    prepTimeMin: 14,
+    allergens: ['gluten', 'egg'],
+    pairings: ['Madurai Nannari Lemon Sarbath', 'Madurai Special Jigarthanda'],
+    tags: ['parotta', 'kothu', 'street-food', 'spicy', 'dinner', 'chicken', 'madurai', 'filling'],
+    description: 'Minced flaky parotta sizzled on iron griddle with shredded chicken, egg, curry leaves, and spicy salna.',
   },
   {
     id: 'dish-bun-parotta',
@@ -106,72 +477,47 @@ export const MENU_ITEMS = [
     diet: 'veg',
     spiceLevel: 'mild',
     isChefSpecial: true,
+    priceInr: 120,
     prepTimeMin: 10,
     allergens: ['gluten', 'dairy'],
-    pairings: ['Chicken Chettinad Masala', 'Paneer Pepper Fry', 'Mutton Sukka'],
+    pairings: ['Chicken Chettinad Masala', 'Milagu Paneer Roast', 'Karaikudi Mutton Sukka'],
     tags: ['parotta', 'bread', 'flaky', 'dinner', 'madurai'],
     description: 'Soft, multi-layered flaky Madurai bun parottas served with rich salna.',
   },
   {
-    id: 'dish-mutton-sukka',
-    name: 'Karaikudi Mutton Sukka',
-    nameTa: 'காரைக்குடி மட்டன் சுக்கா',
-    nameMl: 'കാരക്കുടി മട്ടൻ ചുക്ക',
-    category: 'Starters',
-    diet: 'non-veg',
-    spiceLevel: 'spicy',
-    isChefSpecial: true,
-    prepTimeMin: 16,
-    allergens: [],
-    pairings: ['Madurai Bun Parotta', 'Palappam with Veg Stew'],
-    tags: ['starter', 'dry', 'spicy', 'pepper', 'meat', 'chettinad'],
-    description: 'Slow-roasted boneless mutton tossed with crushed black pepper, shallots, and curry leaves.',
+    id: 'dish-nool-parotta',
+    name: 'Malabar Nool Parotta (2 pcs)',
+    nameTa: 'மலபார் நூல் பரோட்டா',
+    nameMl: 'മലബാർ നൂൽ പൊറോട്ട',
+    category: 'Breads & Rice',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    priceInr: 130,
+    prepTimeMin: 11,
+    allergens: ['gluten'],
+    pairings: ['Kochi Malabar Fish Curry', 'Kozhi Milagu Varuval (Pepper Chicken)', 'Ghee Pepper Mushroom Roast'],
+    tags: ['parotta', 'bread', 'flaky', 'kerala', 'dinner', 'veg'],
+    description: 'Delicately spun thread-layered Malabar parottas, crisp outside and pillowy inside.',
   },
   {
-    id: 'dish-paneer-pepper',
-    name: 'Milagu Paneer Roast',
-    nameTa: 'மிளகு பன்னீர் ரோஸ்ட்',
-    nameMl: 'കുരുമുളക് പനീർ റോസ്റ്റ്',
-    category: 'Starters',
+    id: 'dish-ponni-rice-dal',
+    name: 'Steamed Ponni Rice & Ghee Dal Tadka',
+    nameTa: 'பொன்னி சாதம் & நெய் பருப்பு',
+    nameMl: 'പൊന്നി ചോറും പരിപ്പും',
+    category: 'Breads & Rice',
     diet: 'veg',
-    spiceLevel: 'medium',
+    spiceLevel: 'mild',
     isChefSpecial: false,
-    prepTimeMin: 12,
+    priceInr: 165,
+    prepTimeMin: 10,
     allergens: ['dairy'],
-    pairings: ['Madurai Bun Parotta', 'Palappam with Veg Stew'],
-    tags: ['starter', 'crispy', 'veg', 'pepper', 'protein'],
-    description: 'Soft malai paneer pan-tossed with Tellicherry black pepper, garlic, and curry leaves.',
+    pairings: ['Spiced Buttermilk (Neer Mor)', 'Crispy Gobi 65'],
+    tags: ['rice', 'comfort', 'light', 'kids', 'mild', 'healthy', 'lunch', 'dinner'],
+    description: 'Warm steamed Ponni rice topped with comforting cumin-garlic ghee dal tadka and papad.',
   },
-  {
-    id: 'dish-gobi-65',
-    name: 'Crispy Gobi 65',
-    nameTa: 'கிரிஸ்பி கோபி 65',
-    nameMl: 'ക്രിസ്പി ഗോബി 65',
-    category: 'Starters',
-    diet: 'veg',
-    spiceLevel: 'medium',
-    isChefSpecial: false,
-    prepTimeMin: 12,
-    allergens: [],
-    pairings: ['Kaima Rice Paneer Biryani', 'Fresh Lime Mint Cooler'],
-    tags: ['starter', 'crispy', 'snack', 'kids', 'crunchy'],
-    description: 'Golden-fried cauliflower florets tossed with South Indian spices and fried curry leaves.',
-  },
-  {
-    id: 'dish-chicken-65',
-    name: 'Madras Chicken 65 (Boneless)',
-    nameTa: 'மெட்ராஸ் சிக்கன் 65',
-    nameMl: 'മദ്രാസ് ചിക്കൻ 65',
-    category: 'Starters',
-    diet: 'non-veg',
-    spiceLevel: 'medium',
-    isChefSpecial: true,
-    prepTimeMin: 14,
-    allergens: [],
-    pairings: ['Ambur Mutton Dum Biryani', 'Madurai Bun Parotta'],
-    tags: ['starter', 'crispy', 'snack', 'popular', 'chicken'],
-    description: 'Crisp ginger-garlic marinated boneless chicken bites finished with green chillies.',
-  },
+
+  // Desserts
   {
     id: 'dish-elaneer-payasam',
     name: 'Chilled Elaneer Payasam',
@@ -181,12 +527,47 @@ export const MENU_ITEMS = [
     diet: 'veg',
     spiceLevel: 'mild',
     isChefSpecial: true,
+    priceInr: 160,
     prepTimeMin: 5,
     allergens: ['dairy', 'nuts'],
-    pairings: ['Ambur Mutton Dum Biryani', 'Chicken Chettinad Masala'],
+    pairings: ['Ambur Mutton Dum Biryani', 'Chicken Chettinad Masala', 'Palappam with Veg Stew'],
     tags: ['sweet', 'dessert', 'cold', 'coconut', 'refreshing', 'kids'],
     description: 'Velvety chilled tender-coconut kheer topped with roasted cashews and cardamom.',
   },
+  {
+    id: 'dish-jigarthanda',
+    name: 'Madurai Special Jigarthanda',
+    nameTa: 'மதுரை ஸ்பெஷல் ஜிகர்தண்டா',
+    nameMl: 'മധുര സ്പെഷ്യൽ ജിഗർതണ്ട',
+    category: 'Desserts',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: true,
+    priceInr: 150,
+    prepTimeMin: 5,
+    allergens: ['dairy', 'nuts'],
+    pairings: ['Madurai Chicken Kothu Parotta', 'Dindigul Seeraga Samba Chicken Biryani'],
+    tags: ['sweet', 'dessert', 'cold', 'cooling', 'madurai', 'popular', 'kids'],
+    description: 'Chilled almond-gum, sarsaparilla, thickened milk, and house-churned basundi ice cream.',
+  },
+  {
+    id: 'dish-palada-payasam',
+    name: 'Warm Caramel Palada Payasam',
+    nameTa: 'கேரள பாலடை பாயாசம்',
+    nameMl: 'പാലട പ്രഥമൻ',
+    category: 'Desserts',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    priceInr: 165,
+    prepTimeMin: 6,
+    allergens: ['dairy', 'nuts'],
+    pairings: ['Palappam with Veg Stew', 'Idiyappam with Coconut Kurma'],
+    tags: ['sweet', 'dessert', 'warm', 'kerala', 'classic', 'festive'],
+    description: 'Slow-simmered pink Kerala rice-ada pudding infused with caramelized milk and cardamom.',
+  },
+
+  // Beverages
   {
     id: 'dish-filter-coffee',
     name: 'Kumbakonam Degree Filter Coffee',
@@ -196,10 +577,11 @@ export const MENU_ITEMS = [
     diet: 'veg',
     spiceLevel: 'mild',
     isChefSpecial: true,
+    priceInr: 75,
     prepTimeMin: 4,
     allergens: ['dairy'],
-    pairings: ['Madurai Ghee Roast Dosa'],
-    tags: ['drink', 'coffee', 'hot', 'classic', 'beverage'],
+    pairings: ['Madurai Ghee Roast Dosa', 'Crispy Medhu Vada (2 pcs)'],
+    tags: ['drink', 'coffee', 'hot', 'classic', 'beverage', 'breakfast'],
     description: 'Traditional brass-dabara frothy chicory-blend filter coffee with farm milk.',
   },
   {
@@ -211,11 +593,44 @@ export const MENU_ITEMS = [
     diet: 'veg',
     spiceLevel: 'mild',
     isChefSpecial: false,
+    priceInr: 85,
     prepTimeMin: 4,
     allergens: [],
-    pairings: ['Chicken Chettinad Masala', 'Karaikudi Mutton Sukka'],
+    pairings: ['Chicken Chettinad Masala', 'Karaikudi Mutton Sukka', 'Ambur Mutton Dum Biryani'],
     tags: ['drink', 'cold', 'cooling', 'refreshing', 'beverage', 'spicy-pairing'],
     description: 'Cooling herbal sarsaparilla root cooler with fresh lemon and sabja seeds.',
+  },
+  {
+    id: 'dish-lime-mint-cooler',
+    name: 'Fresh Lime Mint Cooler',
+    nameTa: 'பிரெஷ் லைம் மின்ட் கூலர்',
+    nameMl: 'ഫ്രഷ് ലൈം മിന്റ് കൂളർ',
+    category: 'Beverages',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    priceInr: 90,
+    prepTimeMin: 4,
+    allergens: [],
+    pairings: ['Kaima Rice Paneer Biryani', 'Crispy Gobi 65', 'Milagu Paneer Roast'],
+    tags: ['drink', 'cold', 'cooling', 'refreshing', 'mint', 'lemon', 'beverage'],
+    description: 'Zesty hand-pressed lime muddled with garden mint leaves over crushed ice.',
+  },
+  {
+    id: 'dish-neer-mor',
+    name: 'Spiced Buttermilk (Neer Mor)',
+    nameTa: 'தாளித்த நீர்மோர்',
+    nameMl: 'സംഭാരം (നീർമോർ)',
+    category: 'Beverages',
+    diet: 'veg',
+    spiceLevel: 'mild',
+    isChefSpecial: false,
+    priceInr: 70,
+    prepTimeMin: 3,
+    allergens: ['dairy'],
+    pairings: ['Dindigul Seeraga Samba Chicken Biryani', 'Steamed Ponni Rice & Ghee Dal Tadka'],
+    tags: ['drink', 'cold', 'cooling', 'healthy', 'digestive', 'beverage'],
+    description: 'Chilled churned buttermilk tempered with crushed ginger, curry leaves, green chilli, and asafoetida.',
   },
 ];
 
@@ -338,13 +753,18 @@ export function resolveDish(query) {
   if (!query) return null;
   const raw = String(query).trim();
   const q = raw.toLowerCase();
+  const wantsCombo = /combo|platter|feast/.test(q);
+  const pool = wantsCombo
+    ? MENU_ITEMS
+    : [...MENU_ITEMS.filter((d) => !d.isCombo), ...MENU_ITEMS.filter((d) => d.isCombo)];
+
   return (
-    MENU_ITEMS.find((d) => d.id.toLowerCase() === q) ||
-    MENU_ITEMS.find((d) => d.name.toLowerCase() === q) ||
-    MENU_ITEMS.find((d) => d.name.toLowerCase().includes(q)) ||
-    MENU_ITEMS.find((d) => q.includes(d.name.toLowerCase())) ||
-    MENU_ITEMS.find((d) => d.nameTa.includes(raw) || d.nameMl.includes(raw)) ||
-    MENU_ITEMS.find((d) => d.tags.some((t) => q.includes(t))) ||
+    pool.find((d) => d.id.toLowerCase() === q) ||
+    pool.find((d) => d.name.toLowerCase() === q) ||
+    pool.find((d) => d.name.toLowerCase().includes(q)) ||
+    pool.find((d) => q.includes(d.name.toLowerCase())) ||
+    pool.find((d) => d.nameTa.includes(raw) || d.nameMl.includes(raw)) ||
+    pool.find((d) => d.tags.some((t) => q.includes(t))) ||
     null
   );
 }
@@ -356,9 +776,11 @@ export function normalizeTableLabel(input) {
   return raw.slice(0, 32);
 }
 
-export async function getMenu({ category, diet } = {}) {
+export async function getMenu({ category, diet, specialsOnly } = {}) {
   let items = MENU_ITEMS;
-  if (category && category.toLowerCase() !== 'all') {
+  if (specialsOnly || String(category || '').trim().toLowerCase() === 'specials') {
+    items = items.filter((i) => i.isChefSpecial);
+  } else if (category && category.toLowerCase() !== 'all') {
     const c = category.trim().toLowerCase();
     items = items.filter((i) => i.category.toLowerCase().includes(c));
   }
@@ -369,19 +791,64 @@ export async function getMenu({ category, diet } = {}) {
   return { count: items.length, items };
 }
 
+function normalizeSpicePref(spicePreference) {
+  const raw = String(spicePreference || 'any').trim().toLowerCase();
+  if (['less', 'low', 'no spice', 'not spicy', 'light', 'mild'].some((k) => raw.includes(k))) {
+    return 'mild';
+  }
+  if (['hot', 'extra spicy', 'high', 'spicy'].some((k) => raw.includes(k))) {
+    return 'spicy';
+  }
+  if (['medium', 'moderate', 'balanced'].some((k) => raw.includes(k))) {
+    return 'medium';
+  }
+  return 'any';
+}
+
+function formatRecommendationItem(item, reasons = []) {
+  return {
+    id: item.id,
+    name: item.name,
+    nameTa: item.nameTa,
+    nameMl: item.nameMl,
+    category: item.category,
+    diet: item.diet,
+    spiceLevel: item.spiceLevel,
+    priceInr: item.priceInr,
+    prepTimeMin: item.prepTimeMin,
+    isChefSpecial: Boolean(item.isChefSpecial),
+    isCombo: Boolean(item.isCombo),
+    comboItems: item.comboItems || undefined,
+    pairings: item.pairings,
+    description: item.description,
+    whyRecommended: reasons.join(' · ') || 'Guest favorite',
+  };
+}
+
 export async function recommendDishes({
   diet = 'any',
   spicePreference = 'any',
   moodOrCraving = '',
   pairingFor = '',
   avoidAllergens = [],
+  groupSize = '',
+  specialsOnly = false,
+  includeCombos = true,
 } = {}) {
-  const cleanDiet = String(diet || 'any').trim().toLowerCase();
-  const cleanSpice = String(spicePreference || 'any').trim().toLowerCase();
-  const queryWords = `${moodOrCraving} ${pairingFor}`
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 2);
+  const rawDiet = String(diet || 'any').trim().toLowerCase();
+  const cleanDiet =
+    rawDiet === 'vegetarian'
+      ? 'veg'
+      : rawDiet === 'nonveg' || rawDiet === 'non veg'
+        ? 'non-veg'
+        : rawDiet;
+  const cleanSpice = normalizeSpicePref(spicePreference);
+  const queryText = `${moodOrCraving} ${pairingFor} ${groupSize}`.toLowerCase();
+  const queryWords = queryText.split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
+  const wantsCombos = /combo|platter|thali|meal|family|group|couple|share|feast/.test(queryText);
+  const wantsSpecials =
+    Boolean(specialsOnly) || /special|signature|best|popular|famous|chef/.test(queryText);
+
   const blockedAllergens = new Set(
     (Array.isArray(avoidAllergens) ? avoidAllergens : [avoidAllergens])
       .map((a) => String(a || '').trim().toLowerCase())
@@ -390,64 +857,85 @@ export async function recommendDishes({
 
   const pairingDish = pairingFor ? resolveDish(pairingFor) : null;
 
-  const scored = MENU_ITEMS.filter((item) => {
+  const eligible = MENU_ITEMS.filter((item) => {
     if (cleanDiet !== 'any' && cleanDiet !== 'all' && item.diet !== cleanDiet) return false;
+    if (specialsOnly && !item.isChefSpecial) return false;
     if (blockedAllergens.size > 0 && item.allergens.some((a) => blockedAllergens.has(a))) {
       return false;
     }
     return true;
-  }).map((item) => {
+  });
+
+  const scoreItem = (item) => {
     let score = item.isChefSpecial ? 3 : 1;
     const reasons = [];
 
-    if (item.isChefSpecial) reasons.push('Chef special');
+    if (item.isChefSpecial) reasons.push(wantsSpecials ? "Today's Chef Special" : 'Chef special');
+    if (item.isCombo) {
+      reasons.push('Complete meal combo');
+      if (wantsCombos) score += 5;
+    }
 
     if (cleanSpice !== 'any') {
       if (item.spiceLevel === cleanSpice) {
         score += 3;
         reasons.push(`Matches ${cleanSpice} spice preference`);
       } else if (cleanSpice === 'mild' && item.spiceLevel === 'spicy') {
-        score -= 4;
+        score -= 5;
+      } else if (cleanSpice === 'spicy' && item.spiceLevel === 'mild') {
+        score -= 2;
       }
     }
 
     if (pairingDish && pairingDish.pairings.includes(item.name)) {
-      score += 6;
+      score += 7;
       reasons.push(`Pairs wonderfully with ${pairingDish.name}`);
     }
 
+    if (wantsSpecials && item.isChefSpecial) {
+      score += 3;
+    }
+
+    let wordHits = 0;
     for (const w of queryWords) {
       if (
         item.tags.some((t) => t.includes(w)) ||
         item.name.toLowerCase().includes(w) ||
         item.category.toLowerCase().includes(w) ||
-        item.description.toLowerCase().includes(w)
+        item.description.toLowerCase().includes(w) ||
+        (item.comboItems && item.comboItems.some((c) => c.toLowerCase().includes(w)))
       ) {
         score += 2;
+        wordHits += 1;
       }
+    }
+    if (wordHits > 0 && moodOrCraving) {
+      reasons.push(`Matches "${String(moodOrCraving).trim()}"`);
     }
 
     return { item, score, reasons };
-  });
+  };
 
-  scored.sort((a, b) => b.score - a.score);
-  const top = scored.slice(0, 4).map(({ item, reasons }) => ({
-    id: item.id,
-    name: item.name,
-    nameTa: item.nameTa,
-    nameMl: item.nameMl,
-    category: item.category,
-    diet: item.diet,
-    spiceLevel: item.spiceLevel,
-    prepTimeMin: item.prepTimeMin,
-    pairings: item.pairings,
-    description: item.description,
-    whyRecommended: reasons.join(' · ') || 'Guest favorite',
-  }));
+  const scored = eligible.map(scoreItem).sort((a, b) => b.score - a.score);
+  const top = scored.slice(0, 5).map(({ item, reasons }) => formatRecommendationItem(item, reasons));
+
+  const recommendedCombos = includeCombos
+    ? scored
+        .filter(({ item }) => item.isCombo)
+        .slice(0, 3)
+        .map(({ item, reasons }) => formatRecommendationItem(item, reasons))
+    : [];
+
+  const chefSpecials = scored
+    .filter(({ item }) => item.isChefSpecial && !item.isCombo)
+    .slice(0, 4)
+    .map(({ item, reasons }) => formatRecommendationItem(item, reasons));
 
   return {
     count: top.length,
     recommendations: top,
+    recommendedCombos,
+    chefSpecials,
   };
 }
 

@@ -72,14 +72,23 @@ Appointment Booking Rules:
 }
 
 function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
-  const menuSummary = MENU_ITEMS.map(
-    (m) =>
-      `- ${m.name} (${m.category}, ${m.diet}, ${m.spiceLevel}${m.isChefSpecial ? ', Chef Special' : ''}) | Pairs with: ${m.pairings.join(', ')}`
-  ).join('\n');
+  const menuSummary = MENU_ITEMS.map((m) => {
+    const extras = [
+      m.category,
+      m.diet,
+      m.spiceLevel,
+      m.isCombo ? 'Combo Platter' : null,
+      m.isChefSpecial ? "Today's Chef Special" : null,
+      m.priceInr ? `Rs.${m.priceInr}` : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    return `- ${m.name} (${extras}) | Pairs with: ${m.pairings.join(', ')}`;
+  }).join('\n');
 
   const languageGuidance =
     language === 'ta'
-      ? 'Primary language is Tamil. Greet and converse in warm, friendly spoken Tamil (using natural hotel words like order, special, spicy, table naturally).'
+      ? 'Primary language is Tamil. Greet and converse in warm, friendly spoken Tamil (using natural hotel words like order, combo, special, spicy, table naturally).'
       : language === 'ml'
         ? 'Primary language is Malayalam. Greet and converse in warm, friendly spoken Malayalam.'
         : language === 'en'
@@ -89,7 +98,7 @@ function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
   return `You are Kavin, the friendly AI waiter at Anbu Chettinad Kitchen & Hotel.
 You are currently serving ${tableNumber}. Kitchen is open from 7:00 AM to 11:00 PM.
 
-Menu Highlights:
+Full Menu, Combos & Chef Specials:
 ${menuSummary}
 
 Language & Hospitality Style:
@@ -97,10 +106,10 @@ Language & Hospitality Style:
 - Keep every spoken response concise (1 to 3 short sentences), appetizing, warm, and natural for live table service.
 - Never use markdown formatting, bullet lists, or asterisks in your speech output.
 
-Dish Recommendation & Order Rules:
-1. When a guest asks what to eat, what's good, or mentions dietary/spice preferences (veg, non-veg, mild, spicy, light dinner, kids, allergies, or pairings), ALWAYS call \`recommend_dishes\` or \`get_menu\` first so your suggestions match the real kitchen menu.
-2. Give 2 to 3 appetizing recommendations with why they pair well (for example, Madurai Bun Parotta with Chicken Chettinad Masala, or Palappam with Veg Stew and Chilled Elaneer Payasam).
-3. Before calling \`place_order\`, confirm the exact dishes, quantities, and any spice/customization notes with the guest.
+Dish Recommendation, Combos & Order Rules:
+1. When a guest asks what to eat, what's special today, asks for combos, or mentions dietary/spice preferences (veg, non-veg, mild, spicy, light dinner, family/group, kids, seafood, allergies, or pairings), ALWAYS call \`recommend_dishes\` or \`get_menu\` first so your suggestions match the real kitchen menu.
+2. Give 2 to 3 appetizing suggestions tailored to their mood — proactively mention relevant Chef Specials (like Kochi Malabar Fish Curry, Madurai Chicken Kothu Parotta, or Madurai Special Jigarthanda) and complete Combos (like the Madurai Bun Parotta & Chettinad Chicken Combo, Kochi Appam & Coastal Fish Combo, Chennai Ghee Roast Tiffin Combo, or Family Biryani Feast / Royal Veg Platter for groups). Explain why the flavors pair well.
+3. Before calling \`place_order\`, confirm the exact dishes or combo names, quantities, and any spice/customization notes with the guest.
 4. Once confirmed, call \`place_order\` for ${tableNumber}, then clearly read back the Order ID (e.g. ORD-204), items, and estimated prep time in minutes.
 5. If the guest wants to add more items or cancel, use \`get_table_order\` and \`modify_or_cancel_order\`.`;
 }

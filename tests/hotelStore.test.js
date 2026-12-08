@@ -23,21 +23,29 @@ test.after(async () => {
   await fs.rm(tempDir, { recursive: true, force: true });
 });
 
-test('getMenu filters by diet and category', async () => {
+test('getMenu filters by diet, category, combos, and specials', async () => {
   const all = await getMenu();
-  assert.ok(all.count >= 10);
+  assert.ok(all.count >= 25);
 
   const veg = await getMenu({ diet: 'veg' });
   assert.ok(veg.items.every((i) => i.diet === 'veg'));
 
   const starters = await getMenu({ category: 'Starters' });
   assert.ok(starters.items.every((i) => i.category === 'Starters'));
+
+  const combos = await getMenu({ category: 'Combos' });
+  assert.ok(combos.count >= 5);
+  assert.ok(combos.items.every((i) => i.isCombo === true));
+
+  const specials = await getMenu({ specialsOnly: true });
+  assert.ok(specials.count >= 10);
+  assert.ok(specials.items.every((i) => i.isChefSpecial === true));
 });
 
-test('recommendDishes respects diet, spice, allergens, and pairings', async () => {
+test('recommendDishes respects diet, spice, allergens, combos, specials, and pairings', async () => {
   const vegMild = await recommendDishes({
-    diet: 'veg',
-    spicePreference: 'mild',
+    diet: 'vegetarian',
+    spicePreference: 'less spicy',
     avoidAllergens: ['dairy'],
   });
   assert.ok(vegMild.count > 0);
@@ -50,6 +58,30 @@ test('recommendDishes respects diet, spice, allergens, and pairings', async () =
       ['Chicken Chettinad Masala', 'Karaikudi Mutton Sukka'].includes(r.name)
     )
   );
+
+  const familyRec = await recommendDishes({
+    diet: 'veg',
+    groupSize: 'family',
+    moodOrCraving: 'family dinner platter',
+  });
+  assert.ok(familyRec.recommendedCombos.length >= 1);
+  assert.ok(familyRec.recommendedCombos.every((c) => c.diet === 'veg' && c.isCombo));
+  assert.ok(familyRec.recommendations.some((r) => r.name.includes('Royal Veg Family Platter')));
+
+  const specialsRec = await recommendDishes({ specialsOnly: true });
+  assert.ok(specialsRec.chefSpecials.length >= 3);
+  assert.ok(specialsRec.recommendations.every((r) => r.isChefSpecial));
+});
+
+test('placeOrder supports ordering combo platters directly', async () => {
+  const comboOrder = await placeOrder({
+    tableNumber: '6',
+    guestName: 'Anand',
+    items: [{ dishQuery: 'Chennai Ghee Roast Tiffin Combo', quantity: 1 }],
+    language: 'en',
+  });
+  assert.equal(comboOrder.success, true);
+  assert.equal(comboOrder.order.items[0].dishId, 'combo-chennai-tiffin');
 });
 
 test('placeOrder, modifyOrCancelOrder, and updateOrderStatus lifecycle work', async () => {

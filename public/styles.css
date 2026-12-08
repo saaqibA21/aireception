@@ -1003,14 +1003,34 @@ body {
   gap: 6px;
 }
 
+.doc-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
 .doc-name {
   font-weight: 700;
   font-size: 0.86rem;
 }
 
+.doc-price {
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 .doc-local {
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.doc-pairing {
+  font-size: 0.72rem;
+  color: var(--faint);
 }
 
 .doc-tags,
@@ -1051,6 +1071,12 @@ body {
   background: var(--warn-soft);
   border-color: #fde047;
   color: var(--warn-ink);
+}
+
+.combo-tag {
+  background: var(--accent-soft);
+  border-color: #bbf7d0;
+  color: var(--accent);
 }
 
 .slot-pill {

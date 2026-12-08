@@ -110,6 +110,16 @@ test('REST endpoints, security headers, and static assets respond properly', asy
   const menuData = await menuRes.json();
   assert.ok(menuData.count >= 5);
 
+  const combosRes = await fetch(`http://localhost:${port}/api/hotel/menu?category=Combos`);
+  assert.equal(combosRes.status, 200);
+  const combosData = await combosRes.json();
+  assert.ok(combosData.count >= 5);
+
+  const specialsRes = await fetch(`http://localhost:${port}/api/hotel/menu?specials=true`);
+  assert.equal(specialsRes.status, 200);
+  const specialsData = await specialsRes.json();
+  assert.ok(specialsData.count >= 10);
+
   const hotelToolRes = await fetch(`http://localhost:${port}/api/hotel/tool`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

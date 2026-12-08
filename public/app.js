@@ -1,3 +1,5 @@
+import { buildMenuApiUrl, renderMenuCards } from '/menu-ui.js';
+
 const apiStatusBadge = document.getElementById('apiStatusBadge');
 const apiKeyBanner = document.getElementById('apiKeyBanner');
 const modelSelect = document.getElementById('modelSelect');
@@ -961,7 +963,7 @@ async function refreshDesk() {
   if (selectedDemoMode === 'waiter') {
     const [ordersRes, menuRes] = await Promise.all([
       fetch('/api/hotel/orders'),
-      fetch(`/api/hotel/menu?diet=${encodeURIComponent(selectedDiet)}`),
+      fetch(buildMenuApiUrl(selectedDiet)),
     ]);
     const { orders } = await ordersRes.json();
     const { items } = await menuRes.json();
@@ -1175,46 +1177,7 @@ function renderHotelOrders(orders) {
 }
 
 function renderHotelMenu(items) {
-  doctorsGrid.innerHTML = '';
-
-  for (const item of items) {
-    const card = document.createElement('div');
-    card.className = 'doc-card';
-
-    const name = document.createElement('div');
-    name.className = 'doc-name';
-    name.textContent = item.name;
-
-    const local = document.createElement('div');
-    local.className = 'doc-local';
-    local.textContent = `${item.nameTa} · ${item.category}`;
-
-    const tags = document.createElement('div');
-    tags.className = 'doc-tags';
-
-    const dietTag = document.createElement('span');
-    dietTag.className = `diet-badge ${item.diet}`;
-    dietTag.textContent = item.diet === 'veg' ? 'Veg' : 'Non-Veg';
-
-    const spiceTag = document.createElement('span');
-    spiceTag.className = 'doc-tag';
-    spiceTag.textContent = item.spiceLevel;
-
-    tags.append(dietTag, spiceTag);
-    if (item.isChefSpecial) {
-      const sp = document.createElement('span');
-      sp.className = 'doc-tag chef-tag';
-      sp.textContent = 'Chef Special';
-      tags.appendChild(sp);
-    }
-
-    const desc = document.createElement('div');
-    desc.className = 'apt-meta';
-    desc.textContent = item.description;
-
-    card.append(name, local, tags, desc);
-    doctorsGrid.appendChild(card);
-  }
+  renderMenuCards(doctorsGrid, items);
 }
 
 function renderHotelReservations(reservations) {

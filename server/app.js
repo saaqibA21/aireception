@@ -190,7 +190,8 @@ export function createApp() {
   app.get('/api/hotel/menu', async (req, res) => {
     const category = req.query.category ? String(req.query.category) : undefined;
     const diet = req.query.diet ? String(req.query.diet) : undefined;
-    res.json(await getMenu({ category, diet }));
+    const specialsOnly = req.query.specials === 'true' || req.query.specials === '1';
+    res.json(await getMenu({ category, diet, specialsOnly }));
   });
 
   app.get('/api/hotel/orders', async (req, res) => {

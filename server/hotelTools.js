@@ -11,14 +11,14 @@ export const HOTEL_TOOL_DECLARATIONS = [
   {
     name: 'get_menu',
     description:
-      'Fetch the menu for Anbu Chettinad Kitchen & Hotel, optionally filtered by category or diet (veg/non-veg).',
+      'Fetch the menu for Anbu Chettinad Kitchen & Hotel, optionally filtered by category (including Combos & Platters or Specials) or diet (veg/non-veg).',
     parameters: {
       type: Type.OBJECT,
       properties: {
         category: {
           type: Type.STRING,
           description:
-            'Optional category filter: Starters, Mains, Breads & Rice, Desserts, Beverages, or all.',
+            'Optional category filter: Combos & Platters, Specials, Starters, Mains, Breads & Rice, Desserts, Beverages, or all.',
         },
         diet: {
           type: Type.STRING,
@@ -30,7 +30,7 @@ export const HOTEL_TOOL_DECLARATIONS = [
   {
     name: 'recommend_dishes',
     description:
-      'Recommend signature dishes and pairings based on dietary preference, spice level, craving, allergens, or an existing dish.',
+      'Recommend signature dishes, chef specials, value combos, and pairings based on dietary preference, spice level, craving, group size, allergens, or an existing dish.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -45,16 +45,24 @@ export const HOTEL_TOOL_DECLARATIONS = [
         moodOrCraving: {
           type: Type.STRING,
           description:
-            'What the guest is in the mood for, e.g. "light dinner", "crispy starter", "biryani", "kids friendly", "sweet", "cooling drink".',
+            'What the guest is in the mood for, e.g. "light dinner", "crispy starter", "biryani", "family combo", "coastal fish", "chef special", "kids friendly", "sweet", "cooling drink".',
         },
         pairingFor: {
           type: Type.STRING,
           description: 'Optional dish name to find great side/drink pairings for.',
         },
+        groupSize: {
+          type: Type.STRING,
+          description: 'Optional dining size like "solo", "couple", or "family" to prioritize platters/combos.',
+        },
+        specialsOnly: {
+          type: Type.BOOLEAN,
+          description: 'Set true when the guest specifically asks for today\'s specials or chef signatures.',
+        },
         avoidAllergens: {
           type: Type.ARRAY,
           items: { type: Type.STRING },
-          description: 'Optional allergens to avoid, e.g. ["dairy", "nuts", "gluten"].',
+          description: 'Optional allergens to avoid, e.g. ["dairy", "nuts", "gluten", "fish"].',
         },
       },
     },
@@ -162,6 +170,8 @@ export async function executeHotelTool(name, args = {}) {
         spicePreference: args.spicePreference,
         moodOrCraving: args.moodOrCraving,
         pairingFor: args.pairingFor,
+        groupSize: args.groupSize,
+        specialsOnly: args.specialsOnly,
         avoidAllergens: args.avoidAllergens,
       });
     case 'place_order':
