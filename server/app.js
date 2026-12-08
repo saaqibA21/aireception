@@ -36,7 +36,6 @@ import {
   ALLOWED_MODELS,
   ALLOWED_VOICES,
   DEFAULT_LIVE_MODEL,
-  DEFAULT_LIVE_VOICE,
   mintLiveEphemeralToken,
 } from './geminiSession.js';
 import {
@@ -121,7 +120,7 @@ export function createApp() {
       hasRecallKey: Boolean(process.env.RECALL_API_KEY?.trim()),
       requiresMeetPasscode: Boolean(process.env.MEET_ADMIN_KEY?.trim()),
       defaultModel: process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
-      defaultVoice: process.env.GEMINI_VOICE_NAME || DEFAULT_LIVE_VOICE,
+      defaultVoice: process.env.GEMINI_VOICE_NAME || 'Kore',
       allowedModels: ALLOWED_MODELS,
       allowedVoices: ALLOWED_VOICES,
       today: normalizeDate('today'),

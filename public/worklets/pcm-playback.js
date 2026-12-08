@@ -1,6 +1,6 @@
 const SOURCE_SAMPLE_RATE = 24000;
 const RING_CAPACITY = 24000 * 30; // 30 seconds ring buffer at 24kHz
-const PREBUFFER_SAMPLES = 1440; // 60ms jitter cushion at 24kHz to avoid micro-dropouts
+const PREBUFFER_SAMPLES = 720; // 30ms jitter cushion at 24kHz
 
 class PcmPlaybackProcessor extends AudioWorkletProcessor {
   constructor() {
@@ -12,8 +12,6 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
     this._primed = false;
     this._step = SOURCE_SAMPLE_RATE / sampleRate;
     this._quanta = 0;
-    this._fadeGain = 0;
-    this._fadeStep = 1 / Math.max(1, Math.round(0.004 * sampleRate)); // 4ms anti-click ramp
 
     this.port.onmessage = (event) => {
       const msg = event.data;
@@ -24,7 +22,6 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
         this._writeIdx = 0;
         this._available = 0;
         this._primed = false;
-        this._fadeGain = 0;
         return;
       }
 
@@ -38,7 +35,6 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
         this._available = Math.min(RING_CAPACITY, this._available + len);
         if (!this._primed && this._available >= PREBUFFER_SAMPLES) {
           this._primed = true;
-          this._fadeGain = 0;
           this.port.postMessage({ playing: true });
         }
       }
@@ -50,11 +46,10 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
     if (!output || output.length === 0) return true;
     const outChannel = output[0];
 
-    if (!this._primed || this._available < 4) {
+    if (!this._primed || this._available < 2) {
       outChannel.fill(0);
-      if (this._primed && this._available < 4) {
+      if (this._primed && this._available < 2) {
         this._primed = false;
-        this._fadeGain = 0;
         this.port.postMessage({ playing: false });
       }
       return true;
@@ -64,36 +59,19 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
     const outLen = outChannel.length;
 
     for (let i = 0; i < outLen; i += 1) {
-      if (this._available < 4) {
+      if (this._available < 2) {
         outChannel[i] = 0;
         continue;
       }
 
-      // 4-point Catmull-Rom cubic interpolation for cleaner 24kHz -> 48kHz upsampling
-      const base = Math.floor(this._readPos);
-      const t = this._readPos - base;
-      const idxM1 = (base - 1 + RING_CAPACITY) % RING_CAPACITY;
-      const idx0 = base % RING_CAPACITY;
-      const idx1 = (base + 1) % RING_CAPACITY;
-      const idx2 = (base + 2) % RING_CAPACITY;
+      const idx0 = Math.floor(this._readPos) % RING_CAPACITY;
+      const idx1 = (idx0 + 1) % RING_CAPACITY;
+      const frac = this._readPos - Math.floor(this._readPos);
 
-      const y0 = this._ring[idxM1];
-      const y1 = this._ring[idx0];
-      const y2 = this._ring[idx1];
-      const y3 = this._ring[idx2];
+      const s0 = this._ring[idx0];
+      const s1 = this._ring[idx1];
+      const sample = s0 + (s1 - s0) * frac;
 
-      const a0 = -0.5 * y0 + 1.5 * y1 - 1.5 * y2 + 0.5 * y3;
-      const a1 = y0 - 2.5 * y1 + 2.0 * y2 - 0.5 * y3;
-      const a2 = -0.5 * y0 + 0.5 * y2;
-      const a3 = y1;
-      let sample = ((a0 * t + a1) * t + a2) * t + a3;
-
-      if (this._fadeGain < 1) {
-        this._fadeGain = Math.min(1, this._fadeGain + this._fadeStep);
-        sample *= this._fadeGain;
-      }
-
-      sample = Math.max(-0.98, Math.min(0.98, sample));
       outChannel[i] = sample;
       sumSq += sample * sample;
 
@@ -115,9 +93,8 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
       this.port.postMessage({ level: rms });
     }
 
-    if (this._available < 4) {
+    if (this._available < 2) {
       this._primed = false;
-      this._fadeGain = 0;
       this.port.postMessage({ playing: false });
     }
 

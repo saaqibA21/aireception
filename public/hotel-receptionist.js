@@ -1,5 +1,3 @@
-import { DEFAULT_PERSONA_VOICES, populateVoiceSelect } from '/voice-ui.js';
-
 const apiStatusBadge = document.getElementById('apiStatusBadge');
 const apiKeyBanner = document.getElementById('apiKeyBanner');
 const modelSelect = document.getElementById('modelSelect');
@@ -509,16 +507,9 @@ async function startCall() {
       endCall('Connection error. Please try again.');
     };
 
-    ws.onclose = (event) => {
-      const reason = event?.reason
-        ? `Front Desk session ended: ${event.reason}`
-        : 'Front Desk session disconnected.';
+    ws.onclose = () => {
       if (inCall) {
-        endCall(reason);
-      } else {
-        callBtn.disabled = false;
-        cleanupCallResources();
-        setOrbState('idle', reason);
+        endCall('Front Desk session disconnected.');
       }
     };
   } catch (err) {
@@ -673,11 +664,14 @@ async function loadConfig() {
     modelSelect.appendChild(opt);
   }
 
-  populateVoiceSelect(
-    voiceSelect,
-    serverHealth.allowedVoices,
-    DEFAULT_PERSONA_VOICES['hotel-receptionist']
-  );
+  voiceSelect.innerHTML = '';
+  for (const v of serverHealth.allowedVoices) {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    if (v === serverHealth.defaultVoice) opt.selected = true;
+    voiceSelect.appendChild(opt);
+  }
 
   if (serverHealth.hasApiKey) {
     apiStatusBadge.textContent = 'Online';

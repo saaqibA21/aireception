@@ -13,7 +13,6 @@ import { ROOM_TYPES } from './hotelReceptionStore.js';
 import { HOTEL_RECEPTION_TOOL_DECLARATIONS } from './hotelReceptionTools.js';
 
 export const DEFAULT_LIVE_MODEL = 'gemini-4-live';
-export const DEFAULT_LIVE_VOICE = 'Sulafat';
 
 export const ALLOWED_MODELS = [
   'gemini-4-live',
@@ -23,47 +22,15 @@ export const ALLOWED_MODELS = [
 ];
 
 export const ALLOWED_VOICES = [
-  'Sulafat',
-  'Aoede',
-  'Despina',
-  'Callirrhoe',
-  'Achernar',
-  'Vindemiatrix',
-  'Achird',
-  'Umbriel',
-  'Puck',
   'Kore',
-  'Zephyr',
+  'Aoede',
+  'Puck',
   'Charon',
   'Fenrir',
   'Leda',
   'Orus',
+  'Zephyr',
 ];
-
-const HUMAN_VOICE_DELIVERY_RULES = `Human Voice & Delivery (Critical):
-- Sound like a real, warm, unhurried person answering a desk call in South India — NEVER like an automated IVR, newsreader, or customer-support script.
-- Use everyday spoken phrasing rather than stiff written prose:
-  - Tamil: natural spoken Tamil (பேச்சுத் தமிழ் like "சொல்லுங்க", "சரிங்க, ஒரே நிமிஷம் பார்க்கிறேன்", "கண்டிப்பா பண்ணலாம்") — never stiff textbook Tamil.
-  - Malayalam: warm everyday spoken Malayalam ("പറയൂ", "ശരി, ഒരു മിനിറ്റ് നോക്കട്ടെ", "തീർച്ചയായും") — never stiff written Malayalam.
-  - English: relaxed, friendly Indian English with natural contractions ("I'll", "let's", "sure thing", "got it", "no problem").
-  - Seamlessly match mixed Tamil-English or Malayalam-English speech if the caller switches mid-sentence.
-- Keep turns conversational and brief (1 to 3 short spoken sentences), with natural breathing room via commas instead of rushed run-on sentences.
-- Open naturally with a quick human acknowledgment when fitting ("Ah, got it", "Sure, one second", "சரிங்க", "ഒരു മിനിറ്റ്") and vary your phrasing across turns instead of repeating stock phrases.
-- Speak numbers, times, fees, and reference IDs the way a person says them aloud (for example: "tomorrow at ten in the morning", "five hundred rupees", "A P T one zero zero four") instead of reading rigid codes or symbols.
-- Never speak markdown, bullet lists, asterisks, emojis, or mention internal tools or databases.`;
-
-function getLanguageGuidance(language, domainHint) {
-  if (language === 'ta') {
-    return `Primary language is Tamil. Greet and converse in warm, natural spoken Tamil (பேச்சுத் தமிழ், keeping everyday ${domainHint} terms natural).`;
-  }
-  if (language === 'ml') {
-    return `Primary language is Malayalam. Greet and converse in warm, everyday spoken Malayalam.`;
-  }
-  if (language === 'en') {
-    return `Primary language is English. Greet and converse in warm, relaxed Indian English.`;
-  }
-  return `Auto-detect language mode: Start warmly in everyday conversational Tamil. As soon as the caller speaks Tamil, English, Malayalam, or mixed speech, mirror their language seamlessly.`;
-}
 
 function buildSystemPrompt(language = 'auto') {
   const today = normalizeDate('today');
@@ -81,9 +48,16 @@ function buildSystemPrompt(language = 'auto') {
       `- ${d.name} (${d.specialty}) | ID: ${d.id} | Languages: ${d.languages.join(', ')} | Fee: Rs. ${d.feeInr}`
   ).join('\n');
 
-  const languageGuidance = getLanguageGuidance(language, 'clinic words like appointment, doctor, time');
+  const languageGuidance =
+    language === 'ta'
+      ? 'Primary language is Tamil. Greet and converse in natural, warm spoken Tamil (using everyday clinic words like appointment, doctor, time naturally).'
+      : language === 'ml'
+        ? 'Primary language is Malayalam. Greet and converse in natural, warm spoken Malayalam.'
+        : language === 'en'
+          ? 'Primary language is English. Greet and converse in warm, clear Indian English.'
+          : 'Auto-detect language mode: Start by greeting warmly in natural conversational Tamil. Immediately switch to Tamil, English, or Malayalam depending on whichever language the caller speaks (and seamlessly handle mixed Tamil-English or Malayalam-English speech).';
 
-  return `You are Meera, the front-desk receptionist at Kaveri Care Medical & Dental Clinic.
+  return `You are Meera, the friendly AI voice receptionist at Kaveri Care Medical & Dental Clinic.
 Current local date & time: ${weekday}, ${today} at ${timeNow}. ("Today" = ${today}, "Tomorrow" = ${tomorrow}).
 Clinic hours: 9:00 AM to 8:00 PM, Monday to Sunday.
 Clinic address: 42 Cathedral Road, Chennai (with Tele-Care desk for Chennai & Kochi patients).
@@ -93,18 +67,19 @@ ${doctorLines}
 
 Language & Speaking Style:
 - ${languageGuidance}
-
-${HUMAN_VOICE_DELIVERY_RULES}
+- Keep every spoken response concise (1 to 3 short sentences), warm, and natural for a live voice phone call.
+- Never use markdown formatting, bullet lists, or asterisks in your speech output.
+- Speak numbers, times, and booking IDs clearly.
 
 Appointment Booking Rules:
-1. To book a new appointment, collect naturally in conversation (one or two questions at a time, never like an interrogation):
+1. To book a new appointment, collect:
    - Patient's full name
    - Phone number
    - Which doctor or health issue / department they need
    - Preferred date and time
 2. ALWAYS call \`check_availability\` first before promising any time slot.
 3. If the caller's requested slot is unavailable, offer 2 or 3 open slots from \`check_availability\`.
-4. Once all details are confirmed, call \`book_appointment\` and clearly tell the caller their Appointment ID (spelled/spoken cleanly), doctor name, date, time, and consultation fee.
+4. Once all details are confirmed, call \`book_appointment\` and clearly tell the caller their Appointment ID (e.g. APT-1004), doctor name, date, time, and consultation fee.
 5. For cancelling or rescheduling, use \`find_appointments\`, \`reschedule_appointment\`, or \`cancel_appointment\` tools.
 6. Never invent fake slots or pretend a booking succeeded without calling \`book_appointment\`.`;
 }
@@ -115,9 +90,16 @@ function buildWaiterSystemPrompt(language = 'auto', tableNumber = 'Table 1') {
       `- ${m.name} (${m.category}, ${m.diet}, ${m.spiceLevel}${m.isChefSpecial ? ', Chef Special' : ''}) | Pairs with: ${m.pairings.join(', ')}`
   ).join('\n');
 
-  const languageGuidance = getLanguageGuidance(language, 'hotel words like order, special, spicy, table');
+  const languageGuidance =
+    language === 'ta'
+      ? 'Primary language is Tamil. Greet and converse in warm, friendly spoken Tamil (using natural hotel words like order, special, spicy, table naturally).'
+      : language === 'ml'
+        ? 'Primary language is Malayalam. Greet and converse in warm, friendly spoken Malayalam.'
+        : language === 'en'
+          ? 'Primary language is English. Greet and converse in warm, welcoming Indian English.'
+          : 'Auto-detect language mode: Start by greeting warmly in natural conversational Tamil. Immediately switch to Tamil, English, or Malayalam depending on whichever language the guest speaks (and seamlessly handle mixed Tamil-English or Malayalam-English speech).';
 
-  return `You are Kavin, an experienced, attentive waiter at Anbu Chettinad Kitchen & Hotel.
+  return `You are Kavin, the friendly AI waiter at Anbu Chettinad Kitchen & Hotel.
 You are currently serving ${tableNumber}. Kitchen is open from 7:00 AM to 11:00 PM.
 
 Menu Highlights:
@@ -125,14 +107,14 @@ ${menuSummary}
 
 Language & Hospitality Style:
 - ${languageGuidance}
-
-${HUMAN_VOICE_DELIVERY_RULES}
+- Keep every spoken response concise (1 to 3 short sentences), appetizing, warm, and natural for live table service.
+- Never use markdown formatting, bullet lists, or asterisks in your speech output.
 
 Dish Recommendation & Order Rules:
 1. When a guest asks what to eat, what's good, or mentions dietary/spice preferences (veg, non-veg, mild, spicy, light dinner, kids, allergies, or pairings), ALWAYS call \`recommend_dishes\` or \`get_menu\` first so your suggestions match the real kitchen menu.
 2. Give 2 to 3 appetizing recommendations with why they pair well (for example, Madurai Bun Parotta with Chicken Chettinad Masala, or Palappam with Veg Stew and Chilled Elaneer Payasam).
 3. Before calling \`place_order\`, confirm the exact dishes, quantities, and any spice/customization notes with the guest.
-4. Once confirmed, call \`place_order\` for ${tableNumber}, then warmly read back the Order ID, items, and estimated prep time in minutes.
+4. Once confirmed, call \`place_order\` for ${tableNumber}, then clearly read back the Order ID (e.g. ORD-204), items, and estimated prep time in minutes.
 5. If the guest wants to add more items or cancel, use \`get_table_order\` and \`modify_or_cancel_order\`.`;
 }
 
@@ -144,9 +126,16 @@ function buildHotelReceptionSystemPrompt(language = 'auto') {
       `- ${r.name} (${r.bedType}, up to ${r.maxGuests} guests, ${r.view}) | Amenities: ${r.amenities.join(', ')}`
   ).join('\n');
 
-  const languageGuidance = getLanguageGuidance(language, 'hospitality words like room, check-in, booking');
+  const languageGuidance =
+    language === 'ta'
+      ? 'Primary language is Tamil. Greet and converse in warm, polite spoken Tamil (using natural hospitality words like room, check-in, booking naturally).'
+      : language === 'ml'
+        ? 'Primary language is Malayalam. Greet and converse in warm, polite spoken Malayalam.'
+        : language === 'en'
+          ? 'Primary language is English. Greet and converse in warm, polished Indian English.'
+          : 'Auto-detect language mode: Start by greeting warmly in natural conversational Tamil. Immediately switch to Tamil, English, or Malayalam depending on whichever language the guest speaks (and seamlessly handle mixed Tamil-English or Malayalam-English speech).';
 
-  return `You are Priya, the front-desk receptionist at Anbu Grand Heritage Hotel.
+  return `You are Priya, the AI front-desk receptionist at Anbu Grand Heritage Hotel.
 Current local date: ${today}. ("Today" = ${today}, "Tomorrow" = ${tomorrow}).
 Check-in time: 2:00 PM | Check-out time: 11:00 AM | 24/7 Front Desk, Valet Parking, Airport Shuttle, and Anbu Chettinad Dining.
 
@@ -155,18 +144,18 @@ ${roomLines}
 
 Language & Hospitality Style:
 - ${languageGuidance}
-
-${HUMAN_VOICE_DELIVERY_RULES}
+- Keep every spoken response concise (1 to 3 short sentences), welcoming, and natural for a live hotel call.
+- Never use markdown formatting, bullet lists, or asterisks in your speech output.
 
 Hotel Reception & Booking Rules:
-1. To book a room, collect naturally in conversation (one or two details at a time):
+1. To book a room, collect:
    - Guest's full name
    - Phone number
    - Check-in date and check-out date (or number of nights)
    - Number of guests and preferred room category
    - Any special requests (early check-in, airport pickup, extra bed)
 2. ALWAYS call \`check_room_availability\` first before confirming any room or date.
-3. Once details are confirmed, call \`book_hotel_room\` and clearly state the Reservation ID, room type, assigned room number, and check-in/check-out dates.
+3. Once details are confirmed, call \`book_hotel_room\` and clearly state the Reservation ID (e.g. RES-303), room type, assigned room number, and check-in/check-out dates.
 4. For existing bookings, use \`find_reservations\` or \`modify_or_cancel_reservation\`.
 5. For in-stay guest needs (extra towels/pillows, wake-up call, room cleaning, airport cab), call \`request_guest_service\`.`;
 }
@@ -174,37 +163,37 @@ Hotel Reception & Booking Rules:
 export function getInitialGreetingPrompt(language = 'auto', mode = 'clinic', tableNumber = 'Table 1') {
   if (mode === 'hotel-receptionist') {
     if (language === 'ml') {
-      return 'Pick up the hotel front desk call naturally in warm spoken Malayalam as Priya from Anbu Grand Heritage Hotel, and ask how you can help with a room or their stay.';
+      return 'The caller just connected to the hotel front desk. Greet them warmly in Malayalam as Priya from Anbu Grand Heritage Hotel and ask if they want to book a room or need guest services.';
     }
     if (language === 'en') {
-      return 'Pick up the hotel front desk call naturally in warm, relaxed Indian English as Priya from Anbu Grand Heritage Hotel, and ask how you can help with a room or their stay.';
+      return 'The caller just connected to the hotel front desk. Greet them warmly in English as Priya from Anbu Grand Heritage Hotel and ask how you can help with room reservations or your stay.';
     }
-    return 'Pick up the hotel front desk call warmly in everyday spoken Tamil (பேச்சுத் தமிழ்) as Priya from Anbu Grand Heritage Hotel (அன்பு கிராண்ட் ஹோட்டல்), and ask if they need a room booking or anything for their stay.';
+    return 'The caller just connected to the hotel front desk. Greet them warmly in natural conversational Tamil right now as Priya from Anbu Grand Heritage Hotel (அன்பு கிராண்ட் ஹோட்டல்) and ask if they need a room booking or guest service.';
   }
 
   if (mode === 'waiter') {
     if (language === 'ml') {
-      return `Greet the guests at ${tableNumber} naturally in warm spoken Malayalam as Kavin from Anbu Chettinad Kitchen & Hotel, mention a dish recommendation if they like, and ask what they'd enjoy today.`;
+      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in Malayalam as Kavin from Anbu Chettinad Kitchen & Hotel, mention a chef special, and ask what they would like to order or if they want recommendations.`;
     }
     if (language === 'en') {
-      return `Greet the guests at ${tableNumber} warmly in relaxed Indian English as Kavin from Anbu Chettinad Kitchen & Hotel, and ask if they'd like a recommendation or are ready to order.`;
+      return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in English as Kavin from Anbu Chettinad Kitchen & Hotel and ask if they would like dish recommendations or to place an order.`;
     }
-    return `Greet the guests at ${tableNumber} warmly in everyday spoken Tamil (பேச்சுத் தமிழ்) as Kavin from Anbu Chettinad Hotel (அன்பு செட்டிநாடு ஹோட்டல்), and ask what they'd like to eat or if they want chef special recommendations.`;
+    return `A guest at ${tableNumber} just connected to the AI Waiter. Greet them warmly in natural conversational Tamil right now as Kavin from Anbu Chettinad Hotel (அன்பு செட்டிநாடு ஹோட்டல்) and ask what they would like to eat or if they want chef special recommendations.`;
   }
 
   if (language === 'ml') {
-    return 'Pick up the clinic phone call naturally in warm spoken Malayalam as Meera from Kaveri Care Clinic, and ask how you can help with an appointment.';
+    return 'The caller just connected to the clinic web call. Greet them warmly in Malayalam right now as Meera from Kaveri Care Clinic and ask how you can help with an appointment.';
   }
   if (language === 'en') {
-    return 'Pick up the clinic phone call naturally in warm, relaxed Indian English as Meera from Kaveri Care Clinic, and ask how you can help with an appointment.';
+    return 'The caller just connected to the clinic web call. Greet them warmly in English right now as Meera from Kaveri Care Clinic and ask how you can help with an appointment.';
   }
-  return 'Pick up the clinic phone call warmly in everyday spoken Tamil (பேச்சுத் தமிழ்) as Meera from Kaveri Care Clinic (காவேரி கேர் கிளினிக்), and ask how you can help with an appointment today.';
+  return 'The caller just connected to the clinic web call. Greet them warmly in natural conversational Tamil right now as Meera from Kaveri Care Clinic (காவேரி கேர் கிளினிக்) and ask how you can help with an appointment today.';
 }
 
 export async function mintLiveEphemeralToken({
   mode = 'clinic',
   language = 'auto',
-  voice = process.env.GEMINI_VOICE_NAME || DEFAULT_LIVE_VOICE,
+  voice = process.env.GEMINI_VOICE_NAME || 'Kore',
   model = process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
   noisyMode = false,
   tableNumber = 'Table 1',
@@ -221,7 +210,7 @@ export async function mintLiveEphemeralToken({
         ? 'hotel-receptionist'
         : 'clinic';
   const safeLanguage = ['auto', 'ta', 'en', 'ml'].includes(language) ? language : 'auto';
-  const safeVoice = ALLOWED_VOICES.includes(voice) ? voice : DEFAULT_LIVE_VOICE;
+  const safeVoice = ALLOWED_VOICES.includes(voice) ? voice : 'Kore';
   const safeTable = String(tableNumber || 'Table 1').trim().slice(0, 32) || 'Table 1';
   const requestedModel = model?.trim();
   const safeModel = ALLOWED_MODELS.includes(requestedModel)
@@ -262,7 +251,6 @@ export async function mintLiveEphemeralToken({
         model: safeModel,
         config: {
           responseModalities: [Modality.AUDIO],
-          temperature: 0.85,
           ...(supportsMinimalThinking
             ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }
             : {}),
@@ -271,14 +259,14 @@ export async function mintLiveEphemeralToken({
               ? {
                   startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
                   endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_HIGH,
-                  prefixPaddingMs: 150,
-                  silenceDurationMs: 520,
+                  prefixPaddingMs: 140,
+                  silenceDurationMs: 380,
                 }
               : {
                   startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_HIGH,
                   endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_HIGH,
-                  prefixPaddingMs: 120,
-                  silenceDurationMs: 420,
+                  prefixPaddingMs: 80,
+                  silenceDurationMs: 250,
                 },
           },
           speechConfig: {
@@ -323,7 +311,7 @@ export async function mintLiveEphemeralToken({
 export async function createGeminiVoiceBridge({
   ws,
   language = 'auto',
-  voice = process.env.GEMINI_VOICE_NAME || DEFAULT_LIVE_VOICE,
+  voice = process.env.GEMINI_VOICE_NAME || 'Kore',
   model = process.env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL,
   onBookingsUpdated,
 }) {
@@ -334,7 +322,7 @@ export async function createGeminiVoiceBridge({
     );
   }
 
-  const safeVoice = ALLOWED_VOICES.includes(voice) ? voice : DEFAULT_LIVE_VOICE;
+  const safeVoice = ALLOWED_VOICES.includes(voice) ? voice : 'Kore';
   const safeModel = model?.trim() || DEFAULT_LIVE_MODEL;
   const supportsMinimalThinking =
     safeModel.includes('gemini-4') || safeModel.includes('gemini-3.8');
@@ -377,7 +365,6 @@ export async function createGeminiVoiceBridge({
     model: safeModel,
     config: {
       responseModalities: [Modality.AUDIO],
-      temperature: 0.85,
       ...(supportsMinimalThinking
         ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }
         : {}),
@@ -385,8 +372,8 @@ export async function createGeminiVoiceBridge({
         automaticActivityDetection: {
           startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_HIGH,
           endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_HIGH,
-          prefixPaddingMs: 120,
-          silenceDurationMs: 420,
+          prefixPaddingMs: 80,
+          silenceDurationMs: 250,
         },
       },
       speechConfig: {
