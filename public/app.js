@@ -1,3 +1,5 @@
+import { DEFAULT_PERSONA_VOICES, populateVoiceSelect } from '/voice-ui.js';
+
 const apiStatusBadge = document.getElementById('apiStatusBadge');
 const apiKeyBanner = document.getElementById('apiKeyBanner');
 const modelSelect = document.getElementById('modelSelect');
@@ -54,6 +56,7 @@ let activeMeetBotId = null;
 let meetPollTimer = null;
 
 let selectedDemoMode = 'clinic';
+let userPickedVoice = false;
 let selectedDiet = 'any';
 let selectedLanguage = 'auto';
 let noisyMode = true;
@@ -805,14 +808,8 @@ async function loadHealthAndConfig() {
     modelSelect.appendChild(opt);
   }
 
-  voiceSelect.innerHTML = '';
-  for (const v of serverHealth.allowedVoices) {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    if (v === serverHealth.defaultVoice) opt.selected = true;
-    voiceSelect.appendChild(opt);
-  }
+  const initialVoice = DEFAULT_PERSONA_VOICES[selectedDemoMode] || serverHealth.defaultVoice;
+  populateVoiceSelect(voiceSelect, serverHealth.allowedVoices, initialVoice);
 
   if (serverHealth.hasApiKey) {
     apiStatusBadge.textContent = 'Online';
@@ -1346,6 +1343,13 @@ function setDemoMode(mode) {
   clinicDateControls.classList.toggle('hidden', isWaiter);
   waiterDietControls.classList.toggle('hidden', !isWaiter);
 
+  if (!userPickedVoice && serverHealth?.allowedVoices?.length) {
+    const preferred = DEFAULT_PERSONA_VOICES[selectedDemoMode];
+    if (preferred && serverHealth.allowedVoices.includes(preferred)) {
+      voiceSelect.value = preferred;
+    }
+  }
+
   callPanelTitle.textContent = isWaiter
     ? 'Table Ordering — Kavin'
     : isHotelRec
@@ -1401,6 +1405,10 @@ function setDemoMode(mode) {
 
   refreshDesk();
 }
+
+voiceSelect.addEventListener('change', () => {
+  userPickedVoice = true;
+});
 
 modeClinicBtn.addEventListener('click', () => setDemoMode('clinic'));
 modeHotelRecBtn.addEventListener('click', () => setDemoMode('hotel-receptionist'));

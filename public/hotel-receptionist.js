@@ -1,3 +1,5 @@
+import { DEFAULT_PERSONA_VOICES, populateVoiceSelect } from '/voice-ui.js';
+
 const apiStatusBadge = document.getElementById('apiStatusBadge');
 const apiKeyBanner = document.getElementById('apiKeyBanner');
 const modelSelect = document.getElementById('modelSelect');
@@ -664,14 +666,11 @@ async function loadConfig() {
     modelSelect.appendChild(opt);
   }
 
-  voiceSelect.innerHTML = '';
-  for (const v of serverHealth.allowedVoices) {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    if (v === serverHealth.defaultVoice) opt.selected = true;
-    voiceSelect.appendChild(opt);
-  }
+  populateVoiceSelect(
+    voiceSelect,
+    serverHealth.allowedVoices,
+    DEFAULT_PERSONA_VOICES['hotel-receptionist']
+  );
 
   if (serverHealth.hasApiKey) {
     apiStatusBadge.textContent = 'Online';
