@@ -509,9 +509,16 @@ async function startCall() {
       endCall('Connection error. Please try again.');
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
+      const reason = event?.reason
+        ? `Front Desk session ended: ${event.reason}`
+        : 'Front Desk session disconnected.';
       if (inCall) {
-        endCall('Front Desk session disconnected.');
+        endCall(reason);
+      } else {
+        callBtn.disabled = false;
+        cleanupCallResources();
+        setOrbState('idle', reason);
       }
     };
   } catch (err) {

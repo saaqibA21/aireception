@@ -558,9 +558,14 @@ async function startCall() {
       endCall('Connection error. Please try again.');
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
+      const reason = event?.reason ? `Call ended: ${event.reason}` : 'Call disconnected.';
       if (inCall) {
-        endCall('Demo call disconnected.');
+        endCall(reason);
+      } else {
+        callBtn.disabled = false;
+        cleanupCallResources();
+        setOrbState('idle', reason);
       }
     };
   } catch (err) {

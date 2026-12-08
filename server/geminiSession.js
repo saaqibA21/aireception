@@ -262,7 +262,6 @@ export async function mintLiveEphemeralToken({
         model: safeModel,
         config: {
           responseModalities: [Modality.AUDIO],
-          enableAffectiveDialog: true,
           temperature: 0.85,
           ...(supportsMinimalThinking
             ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }
@@ -378,7 +377,6 @@ export async function createGeminiVoiceBridge({
     model: safeModel,
     config: {
       responseModalities: [Modality.AUDIO],
-      enableAffectiveDialog: true,
       temperature: 0.85,
       ...(supportsMinimalThinking
         ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }

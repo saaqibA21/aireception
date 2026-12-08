@@ -494,9 +494,16 @@ async function startCall() {
       endCall('Connection error. Please try again.');
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
+      const reason = event?.reason
+        ? `Waiter session ended: ${event.reason}`
+        : 'Waiter session disconnected.';
       if (inCall) {
-        endCall('Waiter session disconnected.');
+        endCall(reason);
+      } else {
+        callBtn.disabled = false;
+        cleanupCallResources();
+        setOrbState('idle', reason);
       }
     };
   } catch (err) {
